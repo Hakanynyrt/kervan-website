@@ -5,6 +5,6 @@
  * (catalogue.test.ts).
  */
 export const CATALOGUE_PDF = {
-  tr: '/katalog/krv-katalog-2026-11-tr.pdf',
-  en: '/katalog/krv-catalogue-2026-11-en.pdf',
+  tr: '/katalog/krv-katalog-2026-12-tr.pdf',
+  en: '/katalog/krv-catalogue-2026-12-en.pdf',
 } as const;
