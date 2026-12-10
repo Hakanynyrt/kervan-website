@@ -34,7 +34,7 @@ for (const lang of ['tr', 'en'] as const) {
 
 test('catalogue PDFs: versioned names, cached immutable, kept off the Functions', () => {
   for (const p of Object.values(CATALOGUE_PDF))
-    assert.match(p, /^\/katalog\/krv-[a-z]+-\d{4}-\d{2}-(tr|en)\.pdf$/);
+    assert.match(p, /^\/katalog\/krv-[a-z]+-\d{4}-\d{2}(-v\d+)?-(tr|en)\.pdf$/);
   assert.match(
     read('../../public/_headers'),
     /^\/katalog\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/m,
