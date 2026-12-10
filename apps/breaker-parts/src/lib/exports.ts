@@ -121,6 +121,19 @@ export const EXPORTS: ExportPoint[] = [
     y2025: 47,
     y2026: 21,
   },
+  {
+    // Added 2026-12-10 (owner): tips shipped to a customer in Subotica in 2026. Tonnage not
+    // recorded here (the site does not show it), so 0.
+    region: 'europe',
+    city: 'Subotica',
+    cityTr: 'Subotica',
+    country: 'Serbia',
+    countryTr: 'Sırbistan',
+    lat: 46.1,
+    lon: 19.67,
+    y2025: 0,
+    y2026: 0,
+  },
 
   // ──── MENA ───────────────────────────────────────────────────────
   {
