@@ -41,6 +41,10 @@ const FORBIDDEN = [
   /drawing_overrides/,
   // Which breakers share a tip is ours alone: page data carries families with `fits: []`.
   /"fits":\[\{/,
+  // The tip length and weight are never told (owner, 2026-10-23): page data carries the SKUs
+  // with both null and the family's `sizeRank` (`pageFamily` in tip-options.ts).
+  /"lengthMm":\{"min"/,
+  /"weightKg":\{"min"/,
 ];
 
 const files = [];

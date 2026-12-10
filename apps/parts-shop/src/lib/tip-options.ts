@@ -46,26 +46,67 @@ export function tipOptions(
   return { opts, types: TIP_TYPES.filter((x) => opts.has(x)) };
 }
 
-/** One distinct tip of a breaker: its working diameter and length (owner, 2026-10-21: "İki farklı uç varsa iki farklı model vardır demek. O zaman iki tane uç yap"). */
+/** One distinct tip of a breaker: its working diameter and size (owner, 2026-10-21: "İki farklı uç varsa iki farklı model vardır demek. O zaman iki tane uç yap"). */
 export interface TipVariant {
   diameterMm: number;
-  lengthMm: number | null;
+  /** The family's `sizeRank` on pages, its shortest SKU length before `withSizeRanks`. */
+  size: number | null;
   families: PublicFamily[];
 }
 
+/** A family's shortest SKU length, null when none is known. */
+const minLength = (f: PublicFamily): number | null => {
+  const lens = f.skus.map((s) => s.lengthMm?.min ?? null).filter((x): x is number => x !== null);
+  return lens.length ? Math.min(...lens) : null;
+};
+
 /**
- * A breaker's tip families grouped by diameter and length, in catalogue order: families of one
+ * The catalog's families with `sizeRank` set: the rank of the family's shortest SKU length among
+ * the distinct lengths of the families with the same working diameter (1 = shortest; none when
+ * no length is known). Families of one rank are the families of one length, so `tipVariants`
+ * groups the same way by rank as by length, and pages can carry the rank without the length.
+ */
+export function withSizeRanks(families: readonly PublicFamily[]): PublicFamily[] {
+  const byDiameter = new Map<number, Set<number>>();
+  for (const f of families) {
+    const len = minLength(f);
+    if (len === null) continue;
+    const set = byDiameter.get(f.attrs.diameterMm) ?? new Set<number>();
+    set.add(len);
+    byDiameter.set(f.attrs.diameterMm, set);
+  }
+  const sorted = new Map([...byDiameter].map(([d, s]) => [d, [...s].sort((a, b) => a - b)]));
+  return families.map((f) => {
+    const len = minLength(f);
+    if (len === null) return f;
+    return { ...f, sizeRank: sorted.get(f.attrs.diameterMm)!.indexOf(len) + 1 };
+  });
+}
+
+/**
+ * A family as page data: without the breakers it fits (which breakers share a tip is ours alone;
+ * owner, 2026-10-24: "bu bilgilere yalnız biz ulaşalım") and without its SKUs' length and weight
+ * (never told; owner, 2026-10-23: "boyu hiçbir yerde söyleme"; the weight is not shown either).
+ * Two sizes stay apart through `sizeRank` (`withSizeRanks` first).
+ */
+export const pageFamily = (f: PublicFamily): PublicFamily => ({
+  ...f,
+  fits: [],
+  skus: f.skus.map((s) => ({ ...s, lengthMm: null, weightKg: null })),
+});
+
+/**
+ * A breaker's tip families grouped by diameter and size, in catalogue order: families of one
  * size are the same tip (one card, one price); a breaker with two sizes sells two tips.
  */
 export function tipVariants(families: PublicFamily[]): TipVariant[] {
   const out = new Map<string, TipVariant>();
   for (const f of families) {
-    const lens = f.skus.map((s) => s.lengthMm?.min ?? null).filter((x): x is number => x !== null);
-    const lengthMm = lens.length ? Math.min(...lens) : null;
-    const key = `${f.attrs.diameterMm}|${lengthMm}`;
+    const size = f.sizeRank ?? minLength(f);
+    const key = `${f.attrs.diameterMm}|${size}`;
     const v = out.get(key);
     if (v) v.families.push(f);
-    else out.set(key, { diameterMm: f.attrs.diameterMm, lengthMm, families: [f] });
+    else out.set(key, { diameterMm: f.attrs.diameterMm, size, families: [f] });
   }
   return [...out.values()];
 }

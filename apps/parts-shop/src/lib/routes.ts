@@ -34,7 +34,7 @@ import {
 import { listedParts, type ListedPart } from './listed-parts';
 import { groupPrices, resolvePartPrices } from './part-prices';
 import { groovedFor, specialToolsFor } from './grooved';
-import { sizeOrdinals, tipOptions, tipVariants } from './tip-options';
+import { pageFamily, sizeOrdinals, tipOptions, tipVariants, withSizeRanks } from './tip-options';
 import { OEM_NUMBERS } from './oem-numbers';
 import { modelAliases } from './model-aliases';
 import { BREAKER_PHOTOS, PART_RENDERS, SPECIAL_TOOLS, type PartRender } from './photos';
@@ -497,9 +497,7 @@ function sampleFor(
           best = { name: o.name, family: f, gap, dm };
       }
     }
-    return best && best.gap <= maxGap
-      ? { name: best.name, family: withoutFits(best.family) }
-      : null;
+    return best && best.gap <= maxGap ? { name: best.name, family: pageFamily(best.family) } : null;
   };
   return pick(true, 15) ?? pick(false, 30);
 }
@@ -510,13 +508,9 @@ function sampleFor(
  * breaker. Family pages stay for the permanent codes and for tips with no listed breaker.
  * Best-sellers are their own page, not a badge on every card.
  */
-/**
- * A family as page data, without the breakers it fits: which breakers share a tip is ours alone
- * (owner, 2026-10-24: "bu bilgilere yalnız biz ulaşalım"), so it never reaches a page or its JSON.
- */
-const withoutFits = (f: PublicFamily): PublicFamily => ({ ...f, fits: [] });
-
-export function buildPages(c: PublicCatalog): BuiltPage[] {
+export function buildPages(catalog: PublicCatalog): BuiltPage[] {
+  // Page data carries each family's size rank, never its length (`pageFamily`).
+  const c: PublicCatalog = { ...catalog, families: withSizeRanks(catalog.families) };
   const demo = c.demo === true;
   const { breakers } = groupBreakers(c);
   // Cards without a picture of their own borrow the breaker page's sample, labelled (owner,
@@ -761,7 +755,7 @@ export function buildPages(c: PublicCatalog): BuiltPage[] {
         })(),
         brand: e.brand,
         model: e.model,
-        families: e.families.map(withoutFits),
+        families: e.families.map(pageFamily),
         aliases: e.aliases,
         parts: partItemsForBreaker(e.name),
         demo,
@@ -770,7 +764,7 @@ export function buildPages(c: PublicCatalog): BuiltPage[] {
     })),
     ...c.families.map((family) => ({
       path: familyPath(family.code),
-      model: { kind: 'family' as const, family: withoutFits(family), demo, hasPopular },
+      model: { kind: 'family' as const, family: pageFamily(family), demo, hasPopular },
     })),
   ];
   // Item pages are named after renderAnchor: two renders with one anchor would share a URL.
