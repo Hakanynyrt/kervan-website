@@ -10,8 +10,6 @@
     "functions",
     "scripts/**/*.ts",
     "vite.config.ts",
-    "vite.app.config.ts",
-    "vite.render.config.ts",
-    "e2e"
+    "vite.render.config.ts"
   ]
 }

@@ -3,9 +3,8 @@ import { KERVAN_SHOP_URL } from '@kervan/seo/constants';
 
 /**
  * Where the shop's own pages and public files are read from. On the site they are this origin's
- * (relative URLs, `PAGE_SOURCE` = ''); the iPhone app's build (`VITE_APP=1`, vite.app.config.ts)
- * is served from its own origin and reads them from the live site (`VITE_SITE_ORIGIN`, by default
- * the canonical origin). Used for the palet's page reads (palet-lines.ts), the names-only model
+ * (relative URLs, `PAGE_SOURCE` = ''). `VITE_APP=1` was the removed iPhone app's build flag
+ * (2026-12-11); no build sets it now, so the site values always apply. Used for the palet's page reads (palet-lines.ts), the names-only model
  * index (BreakerSearch.tsx) and, through asset-base.ts, the Pages-hosted media.
  */
 
