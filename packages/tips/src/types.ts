@@ -138,6 +138,12 @@ export interface PublicFamily {
   skus: PublicSku[];
   /** Rear end and key slot close-up (same for every tip type), added at build time. */
   imageRear?: string;
+  /**
+   * The shop's page data only: the rank of this family's tip length among the families of the
+   * same working diameter (1 = shortest). Pages tell two sizes apart by it; the length itself
+   * never reaches a page (owner, 2026-10-23: "boyu hiçbir yerde söyleme").
+   */
+  sizeRank?: number;
 }
 
 /** A product sold by breaker model whose tip geometry is not in the catalogue yet. */

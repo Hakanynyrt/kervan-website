@@ -121,6 +121,55 @@ export const EXPORTS: ExportPoint[] = [
     y2025: 47,
     y2026: 21,
   },
+  {
+    // Added 2026-12-10 (owner): tips shipped to a customer in Subotica in 2026. Tonnage not
+    // recorded here (the site does not show it), so 0.
+    region: 'europe',
+    city: 'Subotica',
+    cityTr: 'Subotica',
+    country: 'Serbia',
+    countryTr: 'Sırbistan',
+    lat: 46.1,
+    lon: 19.67,
+    y2025: 0,
+    y2026: 0,
+  },
+  // Added 2026-12-10 (owner): parts shipped to Bulgaria, Bosnia and Herzegovina and North
+  // Macedonia. The city is not recorded (the site shows only the country), so the capital stands
+  // in for the point; tonnage not recorded here, so 0.
+  {
+    region: 'europe',
+    city: 'Sofia',
+    cityTr: 'Sofya',
+    country: 'Bulgaria',
+    countryTr: 'Bulgaristan',
+    lat: 42.7,
+    lon: 23.32,
+    y2025: 0,
+    y2026: 0,
+  },
+  {
+    region: 'europe',
+    city: 'Sarajevo',
+    cityTr: 'Saraybosna',
+    country: 'Bosnia and Herzegovina',
+    countryTr: 'Bosna-Hersek',
+    lat: 43.86,
+    lon: 18.41,
+    y2025: 0,
+    y2026: 0,
+  },
+  {
+    region: 'europe',
+    city: 'Skopje',
+    cityTr: 'Üsküp',
+    country: 'North Macedonia',
+    countryTr: 'Kuzey Makedonya',
+    lat: 42.0,
+    lon: 21.43,
+    y2025: 0,
+    y2026: 0,
+  },
 
   // ──── MENA ───────────────────────────────────────────────────────
   {
