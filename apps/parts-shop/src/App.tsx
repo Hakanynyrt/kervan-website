@@ -45,7 +45,7 @@ function AppBody({ lang, path, model, fx }: PageProps) {
 
 /**
  * The site's page: the site frame (`Layout`: header, footer, consent) around the page itself
- * (`PageView`, which the iPhone app renders in its own shell).
+ * (`PageView`).
  */
 export default function App(props: PageProps) {
   return (

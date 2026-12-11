@@ -16,8 +16,8 @@ import Popular from './pages/Popular';
 import TipList from './pages/TipList';
 
 /**
- * The page itself, without the site's frame: the site renders it inside `Layout` (App.tsx), the
- * iPhone app inside its own shell (src/app). A new page kind is added here.
+ * The page itself, without the site's frame: the site renders it inside `Layout` (App.tsx).
+ * A new page kind is added here.
  */
 
 /** The page shows a price: tip and model pages with a priced tip, part items with a price. */
