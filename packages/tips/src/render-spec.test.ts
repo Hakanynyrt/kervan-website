@@ -57,7 +57,7 @@ test('table: one key leaves the section to the far side; rear stub from the tabl
   assert.equal(s.angle, 28);
 });
 
-test('table: the collar is a short ring past the slot', () => {
+test('table: the collar is a ring half a diameter wide past the slot, then a fillet', () => {
   const r = renderSpec(
     attrs({
       diameterMm: 32,
@@ -70,7 +70,10 @@ test('table: the collar is a short ring past the slot', () => {
   const [shank, collar] = r.spec.sections;
   assert.equal(shank.y1, 150.2);
   assert.equal(collar.r, 24);
-  assert.equal(collar.y1, 161.4);
+  assert.equal(collar.y1, 175.8);
+  // the fillet down to the body is part of the ring's length: what is left flat is 0.5·D
+  assert.equal(collar.step?.kind, 'fillet');
+  assert.ok(Math.abs(collar.y1 - shank.y1 - (collar.step?.len ?? 0) - 16) < 0.05);
   assert.equal(r.spec.slot.front.kind, 'radius');
 });
 

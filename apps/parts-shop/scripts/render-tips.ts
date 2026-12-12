@@ -1,8 +1,10 @@
 // Renders three views per model from .catalog/catalog.json into .renders/ (gitignored, cached
 // in CI): per SKU a hero and a side view, per family one rear close-up (identical for every
-// tip type, so rendered once).
+// tip type, so rendered once), and per SKU a 3D model of the same geometry for "3B incele"
+// (scripts/tip-glb.ts: unit-size, meshopt-compressed GLB). Pictures first, models after them.
 //   .renders/<key>-lg.webp, .renders/<key>-sm.webp   key = specKey(spec or rearSpec, view)
-//   .renders/manifest.json   { skus: { "<sku>": { hero, side } }, families: { "<family>": rear } }
+//   .renders/<key>.glb                                key = specKey(spec, MODEL_VIEW)
+//   .renders/manifest.json   { skus: { "<sku>": { hero, side, model? } }, families: { "<family>": rear } }
 // Unchanged geometry → same key → no re-render. Prints counts only (public CI logs).
 //   node --experimental-strip-types apps/parts-shop/scripts/render-tips.ts
 // Needs Chromium: Playwright's own (CI: `playwright install chromium`) or SHOP_CHROMIUM=<path>.
@@ -20,8 +22,11 @@ import {
   type PublicCatalog,
   type TipSpec,
 } from '../../../packages/tips/src/index.ts';
+import { decodeTipMesh, tipGlb } from './tip-glb.ts';
 
-type View = 'hero' | 'side' | 'rear';
+type View = 'hero' | 'side' | 'rear' | typeof MODEL_VIEW;
+/** The 3D model's "view" in its key: change it when the GLBs change (new keys, new file names). */
+const MODEL_VIEW = 'model-1';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = path.join(APP, '.catalog', 'catalog.json');
@@ -36,12 +41,15 @@ const catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8')) as PublicCatalog;
 fs.mkdirSync(OUT, { recursive: true });
 
 const manifest: {
-  skus: Record<string, { hero: string; side: string }>;
+  skus: Record<string, { hero: string; side: string; model?: string }>;
   families: Record<string, string>;
 } = { skus: {}, families: {} };
 const jobs = new Map<string, { spec: TipSpec; view: View }>();
+const models = new Map<string, { spec: TipSpec; view: View }>();
+const file = (key: string, view: View) => (view === MODEL_VIEW ? `${key}.glb` : `${key}-lg.webp`);
 const want = (key: string, spec: TipSpec, view: View) => {
-  if (!fs.existsSync(path.join(OUT, `${key}-lg.webp`))) jobs.set(key, { spec, view });
+  if (!fs.existsSync(path.join(OUT, file(key, view))))
+    (view === MODEL_VIEW ? models : jobs).set(key, { spec, view });
 };
 let unsupported = 0;
 for (const f of catalog.families) {
@@ -53,9 +61,11 @@ for (const f of catalog.families) {
     }
     const hero = specKey(r.spec, 'hero');
     const side = specKey(r.spec, 'side');
-    manifest.skus[s.code] = { hero, side };
+    const model = specKey(r.spec, MODEL_VIEW);
+    manifest.skus[s.code] = { hero, side, model };
     want(hero, r.spec, 'hero');
     want(side, r.spec, 'side');
+    want(model, r.spec, MODEL_VIEW);
     if (!manifest.families[f.code]) {
       const rear = specKey(rearSpec(r.spec), 'rear');
       manifest.families[f.code] = rear;
@@ -64,13 +74,15 @@ for (const f of catalog.families) {
   }
 }
 log(
-  `${Object.keys(manifest.skus).length} SKUs, ${Object.keys(manifest.families).length} families, ${jobs.size} images to render, ${unsupported} not drawable`,
+  `${Object.keys(manifest.skus).length} SKUs, ${Object.keys(manifest.families).length} families, ${jobs.size} images and ${models.size} 3D models to render, ${unsupported} not drawable`,
 );
 
 const failed = new Set<string>();
 let done = 0;
-const queue = [...jobs.entries()];
-if (jobs.size > 0) {
+const total = jobs.size + models.size;
+// the pictures first: a page without its picture is worse off than one without its 3D model
+const queue = [...jobs.entries(), ...models.entries()];
+if (total > 0) {
   execFileSync('pnpm', ['exec', 'vite', 'build', '--config', 'vite.render.config.ts'], {
     cwd: APP,
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -106,7 +118,21 @@ if (jobs.size > 0) {
       if (!job) break;
       const [key, { spec, view }] = job;
       try {
-        const img = await page.evaluate(([s, v]) => window.renderTip(s, v), [spec, view] as const);
+        if (view === MODEL_VIEW) {
+          const mesh = await page.evaluate((s) => window.tipMesh(s), spec);
+          const glb = await tipGlb(decodeTipMesh(mesh));
+          // written whole under a temporary name: a run stopped mid-write leaves no broken model
+          const tmp = path.join(OUT, `${key}.glb.tmp`);
+          fs.writeFileSync(tmp, glb);
+          fs.renameSync(tmp, path.join(OUT, `${key}.glb`));
+          done++;
+          if (done % 100 === 0) log(`${done}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
+          continue;
+        }
+        const img = await page.evaluate(
+          ([s, v]) => window.renderTip(s, v as 'hero' | 'side' | 'rear'),
+          [spec, view] as const,
+        );
         for (const [size, url] of [
           ['lg', img.large],
           ['sm', img.small],
@@ -118,7 +144,7 @@ if (jobs.size > 0) {
         failed.add(key);
       }
       done++;
-      if (done % 100 === 0) log(`${done}/${jobs.size} (${Math.round((Date.now() - t0) / 1000)} s)`);
+      if (done % 100 === 0) log(`${done}/${total} (${Math.round((Date.now() - t0) / 1000)} s)`);
     }
     await page.close();
   };
@@ -130,13 +156,16 @@ if (jobs.size > 0) {
   );
 }
 
-// Only images that exist (failed or left over by the time budget → no image yet).
+// Only images that exist (failed or left over by the time budget → no image yet); a SKU's 3D
+// model is optional the same way.
 const have = (k: string) => fs.existsSync(path.join(OUT, `${k}-lg.webp`));
-for (const [code, v] of Object.entries(manifest.skus))
+for (const [code, v] of Object.entries(manifest.skus)) {
   if (!have(v.hero) || !have(v.side)) delete manifest.skus[code];
+  else if (v.model && !fs.existsSync(path.join(OUT, `${v.model}.glb`))) delete v.model;
+}
 for (const [code, k] of Object.entries(manifest.families))
   if (!have(k)) delete manifest.families[code];
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest));
 log(
-  `manifest: ${Object.keys(manifest.skus).length} SKUs, ${Object.keys(manifest.families).length} families`,
+  `manifest: ${Object.keys(manifest.skus).length} SKUs (${Object.values(manifest.skus).filter((v) => v.model).length} with a 3D model), ${Object.keys(manifest.families).length} families`,
 );

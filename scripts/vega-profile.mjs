@@ -191,6 +191,60 @@ function plateaus(v, from, to, tol = 1, minLen = 3) {
   return out;
 }
 
+/**
+ * The collar ring past the slot, in pixels: { x0, x1 } of its flat top, `up` and `down` the
+ * lengths of the steps up from the shank and down to the body, `downKind` taper or fillet.
+ * `right` are the outline plateaus between the slot and the break, `ratio` collar Ø / shank Ø.
+ * The step down is followed to the body's height: a taper is cut into many short plateaus, so
+ * the next plateau is not where it ends (until 2026-12-12 that left a lip a few mm wide).
+ */
+function collarOnOutline(hgt, right, xBreak, w, ratio, slotEnd) {
+  let ring = right.reduce((a, b) => (b.v > a.v ? b : a), right[0] ?? null);
+  let plats = right;
+  let end = xBreak;
+  // A ring drawn full of lines (back face, its Ø arrow, front face) splits the white interior,
+  // so the outline stops at the ring and resumes a few columns on with the step down. Then no
+  // plateau stands above the shank and the ring lies in the gap.
+  let g = xBreak + 1;
+  while (g < w && hgt[g] === null) g++;
+  const flat =
+    right.length && Math.max(...right.map((q) => q.v)) <= Math.min(...right.map((q) => q.v)) + 2;
+  if (flat && g - xBreak <= 12 && g < w && hgt[g] > right[right.length - 1].v + 2) {
+    end = w - 1;
+    for (let x = g + 1; x < w - 3; x++) {
+      if (hgt[x] === null && hgt[x + 1] === null && hgt[x + 2] === null) {
+        end = x - 1;
+        break;
+      }
+    }
+    const v = right[right.length - 1].v * ratio;
+    let x1 = g;
+    while (x1 + 1 <= end && hgt[x1 + 1] !== null && hgt[x1 + 1] >= v - 1.5) x1++;
+    if (hgt[g] < v - 1.5) x1 = g - 1;
+    ring = { x0: xBreak + 1, x1, v };
+    plats = [...right, ...plateaus(hgt, g, end - 2)];
+  }
+  if (!ring) return null;
+  // The heights the ring rises from and comes down to: the longest plateaus before and after it.
+  const longest = (a) => a.reduce((m, q) => (q.x1 - q.x0 > m.x1 - m.x0 ? q : m), a[0]);
+  const before = plats.filter((q) => q.x1 < ring.x0 && q.v < ring.v - 2);
+  const after = plats.filter((q) => q.x0 > ring.x1 && q.v < ring.v - 2);
+  if (!before.length || !after.length) return null;
+  const hs = longest(before).v;
+  const hb = longest(after).v;
+  let u0 = ring.x0;
+  while (u0 - 1 > slotEnd && hgt[u0 - 1] !== null && hgt[u0 - 1] > hs + 1) u0--;
+  let d1 = ring.x1;
+  while (d1 + 1 < end && hgt[d1 + 1] !== null && hgt[d1 + 1] > hb + 1) d1++;
+  // Halfway down, a fillet has dropped most of the way (concave), a taper about half.
+  let downKind = 'chamfer';
+  if (d1 - ring.x1 >= 4) {
+    const xm = Math.round((ring.x1 + d1) / 2);
+    downKind = (hgt[xm] - hb) / (ring.v - hb) < 0.33 ? 'fillet' : 'taper';
+  }
+  return { x0: ring.x0, x1: ring.x1, up: ring.x0 - u0, down: d1 - ring.x1, downKind };
+}
+
 /** Profile of one row, or { error } with the reason. */
 export function measure(row, b64, rd) {
   const o = outline(decode(b64));
@@ -318,19 +372,23 @@ export function measure(row, b64, rd) {
   if (rd.collar) {
     const collarDia = dia.collar ?? row.collarDiameterMm;
     if (!collarDia) return { error: 'collar without a printed Ø' };
-    const ring = right.reduce((a, b) => (b.v > a.v ? b : a), right[0] ?? null);
-    if (!ring) return { error: 'collar not found on the outline' };
-    const before = right.filter((p) => p.x1 < ring.x0).pop();
-    const after = right.find((p) => p.x0 > ring.x1);
-    const upLen = before ? (ring.x0 - before.x1 - 1) / sx : 0.5;
-    const downLen = after ? (after.x0 - ring.x1 - 1) / sx : 0.3 * body;
-    push(collarDia, mmAt(ring.x0 - 0.5), upLen > 0.15 * body ? 'fillet' : 'chamfer', upLen);
+    const c = collarOnOutline(hgt, right, xBreak, o.w, collarDia / cur, best.x1);
+    if (!c) return { error: 'collar not found on the outline' };
+    const upLen = c.up / sx;
+    const downLen = c.down / sx;
+    const ringStart = mmAt(c.x0 - 0.5);
+    push(
+      collarDia,
+      ringStart,
+      upLen > 0.15 * body ? 'fillet' : upLen >= 0.3 ? 'chamfer' : 'square',
+      upLen >= 0.3 ? upLen : 0,
+    );
     const afterDia = dia.afterSlot && dia.body && dia.afterSlot !== dia.body ? dia.body : body;
     push(
       afterDia,
-      mmAt(ring.x1 + 0.5) + downLen,
-      downLen > 0.15 * body ? 'fillet' : 'chamfer',
-      downLen,
+      ringStart + (c.x1 - c.x0 + 1) / sx + downLen,
+      downLen < 0.5 ? 'square' : c.downKind,
+      downLen < 0.5 ? 0 : downLen,
     );
   } else if (shank !== body) {
     // A shank Ø of its own without a collar: the step is where the outline changes height.

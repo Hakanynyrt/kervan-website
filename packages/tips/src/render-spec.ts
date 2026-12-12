@@ -10,6 +10,9 @@ import type {
 /** Bump when the renderer's look or geometry rules change: every image gets a new key. */
 export const RENDER_VERSION = 13;
 
+/** Flat width of a collar ring the table has no length for, in units of D. */
+export const COLLAR_FLAT = 0.5;
+
 /**
  * Moil (sivri) nose, relative to the body diameter D (read off the real points' photos, owner
  * approved; a short blunt cone, a clear nose radius, a soft blend into the body). Vertices
@@ -151,10 +154,13 @@ function profileFromTable(a: FamilyAttrs, A: string[]): ShankProfile {
       lengthMm: start - used,
       step: { kind: 'chamfer', lengthMm: ch },
     });
+    // A flat ring half a diameter wide, then a fillet down to the body. The fillet is part of the
+    // ring's length: with 0.35·D for both, the fillet took 90 % and left a lip a few millimetres
+    // wide (owner, 2026-12-12: "o kadar ince olması imkansız").
     sections.push({
       diameterMm: a.collarDiameterMm,
-      lengthMm: 0.35 * D,
-      step: { kind: 'fillet', lengthMm: 0.6 * D },
+      lengthMm: (COLLAR_FLAT + 0.3) * D,
+      step: { kind: 'fillet', lengthMm: 0.3 * D },
     });
   }
   sections.push({ diameterMm: D, lengthMm: null, step: null });

@@ -16,3 +16,8 @@ export const tipImgAbs = (key: string, site: string): string => {
   const u = tipImg(key);
   return u.startsWith('http') ? u : site + u;
 };
+/**
+ * A tip's 3D model (scripts/render-tips.ts → prerender.mjs: `dist/models/uc/<key>.glb`, unit-size,
+ * immutable). Always on this site, never R2: the viewer fetch()es it, and R2 sends no CORS header.
+ */
+export const tipModel = (key: string): string => `/models/uc/${key}.glb`;
