@@ -1,0 +1,33 @@
+# kervanheat.com
+
+> Contract heat treatment by Kervan Heat (Kervan Isıl İşlem ve Makine San. Tic. Ltd. Şti.), Kartepe / Kocaeli, Türkiye: hardening (quenching), tempering, stress relieving, normalising and soft annealing in controlled-atmosphere pit (well-type) furnaces. A hardness test report for every batch. Turkish site, English pages under /en/.
+
+Kontrollü atmosfer kuyu tipi (pit) fırınlarda fason ısıl işlem: sertleştirme (su verme), temperleme, gerilim giderme, normalizasyon ve yumuşatma tavlaması. Her partide sertlik ölçüm raporu. Kartepe / Kocaeli.
+
+## Processes
+
+- [Sertleştirme (su verme) / Hardening](https://kervanheat.com/sertlestirme)
+- [Temperleme / Tempering](https://kervanheat.com/temperleme)
+- [Gerilim giderme / Stress relieving](https://kervanheat.com/gerilim-giderme)
+- [Normalizasyon / Normalising](https://kervanheat.com/normalizasyon)
+- [Yumuşatma tavlaması / Soft annealing](https://kervanheat.com/yumusatma-tavlamasi)
+
+## Capacity
+
+- Max part diameter: Ø1200 mm (pit furnace inner size)
+- Max part length: 2.6 m (pot inner depth)
+- Max batch weight: 2.5 t
+- Two tempering pots: two temperature curves in parallel
+- Standard alloys: 42CrMo, 42CrMoA; other alloys on request
+
+## Contact
+
+- Phone and WhatsApp: +90 531 669 37 34
+- E-mail: info@kervanheat.com
+- Address: Uzunçiftlik Mah. Sadun Atığ Cad. No:112, Kartepe / Kocaeli, Türkiye
+- Quote form: https://kervanheat.com/#contact
+
+## Sister sites
+
+- [kervanbreaker.com](https://kervanbreaker.com/): hydraulic breaker spare parts made in the same plant
+- [kiriciparca.com](https://kiriciparca.com/): online breaker spare parts shop
