@@ -1,5 +1,6 @@
 import { ORG_LOCALITY, ORG_MERSIS, ORG_REGION, ORG_REGISTERED_NAME, ORG_STREET } from '@kervan/seo';
 import type { Dict } from '../types';
+import { PROCESS_PAGES } from './dict-processes';
 
 /* ═══════════════════════════════════════════════════════════════════════
    Heat-treatment dictionary — TR (default) / EN.
@@ -100,22 +101,27 @@ export const DICT: Dict = {
       processesLabel: 'Isıl işlem süreçlerimiz',
       processes: [
         {
+          slug: 'sertlestirme',
           name: 'Sertleştirme (su verme)',
           body: 'Parça pit-tip fırında sertleşme sıcaklığına ısıtılır, ardından yağ veya havada kontrollü soğutulur.',
         },
         {
+          slug: 'temperleme',
           name: 'Temperleme',
           body: 'Su verme sonrası gerilimi alır, tokluk kazandırır. İki temper potası sayesinde aynı gün iki ayrı sıcaklık eğrisi paralel çalışabilir.',
         },
         {
+          slug: 'gerilim-giderme',
           name: 'Gerilim giderme',
           body: 'Talaşlı işleme, kaynak veya şekillendirme sonrası parçadaki iç gerilimi azaltır.',
         },
         {
+          slug: 'normalizasyon',
           name: 'Normalizasyon',
           body: 'Dövme veya haddeleme sonrası iç yapıyı düzgünleştirir, sonraki işlemlere hazırlar.',
         },
         {
+          slug: 'yumusatma-tavlamasi',
           name: 'Yumuşatma tavlaması',
           body: 'Sertliği düşürür; parçanın talaşlı işlenmesini kolaylaştırır.',
         },
@@ -327,6 +333,7 @@ export const DICT: Dict = {
       kvkk: 'KVKK',
       cookies: 'Çerez tercihleri',
     },
+    processPages: PROCESS_PAGES.tr,
     consent: {
       title: 'Çerez tercihi',
       body: 'Reklam ölçümü için Google Ads çerezlerini yalnızca izin verirseniz kullanırız; veriler Google’a (ABD) aktarılır. Reddederseniz site aynen çalışır.',
@@ -433,22 +440,27 @@ export const DICT: Dict = {
       processesLabel: 'Our heat treatment processes',
       processes: [
         {
+          slug: 'sertlestirme',
           name: 'Hardening (quenching)',
           body: 'The part is heated to hardening temperature in a pit furnace, then cooled under control in oil or air.',
         },
         {
+          slug: 'temperleme',
           name: 'Tempering',
           body: 'Relieves the stress of quenching and adds toughness. With two tempering pots, two distinct temperature curves can run in parallel on the same day.',
         },
         {
+          slug: 'gerilim-giderme',
           name: 'Stress relieving',
           body: 'Reduces the internal stress left in a part by machining, welding or forming.',
         },
         {
+          slug: 'normalizasyon',
           name: 'Normalising',
           body: 'Evens out the structure after forging or rolling and prepares the part for the next steps.',
         },
         {
+          slug: 'yumusatma-tavlamasi',
           name: 'Soft annealing',
           body: 'Lowers hardness so the part is easier to machine.',
         },
@@ -664,6 +676,7 @@ export const DICT: Dict = {
       kvkk: 'Privacy',
       cookies: 'Cookie settings',
     },
+    processPages: PROCESS_PAGES.en,
     consent: {
       title: 'Cookie preference',
       body: 'We use Google Ads cookies to measure our ads only if you allow it; the data goes to Google (USA). If you decline, the site works the same.',

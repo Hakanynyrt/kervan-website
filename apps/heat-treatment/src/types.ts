@@ -110,8 +110,8 @@ export interface DictBlock {
     aside: string;
     /** aria-label of the process list. */
     processesLabel: string;
-    /** The heat treatment processes we offer (owner, Oct 2026). */
-    processes: { name: string; body: string }[];
+    /** The heat treatment processes we offer (owner, Oct 2026); `slug` names its own page. */
+    processes: { slug: string; name: string; body: string }[];
     /** The quality line under the processes (hardness report per batch). */
     quality: { name: string; body: string };
     /** Two cards under the list: contract / special jobs and our own parts. */
@@ -209,6 +209,8 @@ export interface DictBlock {
     /** Reopens the cookie banner. */
     cookies: string;
   };
+  /** The five process pages (/sertlestirme, …) and their shared labels. */
+  processPages: ProcessPagesBlock;
   /** Cookie banner for Google Ads measurement (ConsentBanner). */
   consent: {
     title: string;
@@ -220,6 +222,40 @@ export interface DictBlock {
 }
 
 export type Dict = Record<Lang, DictBlock>;
+
+/** One process page (/<slug>, /en/<slug>): the text of a single heat treatment process. */
+export interface ProcessPageText {
+  /** URL slug, Turkish in both languages (like kervanbreaker.com): "sertlestirme". */
+  slug: string;
+  /** Short name, as in the services list and the breadcrumb. */
+  name: string;
+  h1: string;
+  /** <title>, ends in "| Kervan Heat". */
+  title: string;
+  /** Meta description, about 110–160 characters. */
+  description: string;
+  lead: string;
+  /** "What it does": general metallurgy, no figures we cannot back. */
+  what: string;
+  /** "Which parts need it": three short lines. */
+  when: string[];
+  /** "How we do it": only the owner's facts (furnaces, capacity, report). */
+  how: string;
+}
+
+/** Labels shared by the process pages, the shared FAQ and the five pages. */
+export interface ProcessPagesBlock {
+  crumbLabel: string;
+  crumbHome: string;
+  whatTitle: string;
+  whenTitle: string;
+  howTitle: string;
+  faqTitle: string;
+  otherTitle: string;
+  cta: string;
+  faq: { q: string; a: string }[];
+  pages: ProcessPageText[];
+}
 
 /** Shape of the protected content served by /api/tech/content (never bundled). */
 export interface TechContent {

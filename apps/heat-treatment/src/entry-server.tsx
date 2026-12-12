@@ -21,15 +21,24 @@ export {
   JS_ANIM_ROOT_CSS,
   PRERENDERED_ATTR,
 } from '@kervan/motion';
-export { homeHead, notFoundHead, pageUrl, ALTERNATES } from './lib/seo';
+export {
+  homeHead,
+  notFoundHead,
+  processHead,
+  pageUrl,
+  processUrl,
+  processAlternates,
+  ALTERNATES,
+} from './lib/seo';
+export { PROCESS_SLUGS } from './lib/processes';
 export { pathForLang } from './lib/use-lang';
 
 /** Must stay identical to the hydrate tree in main.tsx. */
-export function renderPage(lang: Lang): string {
+export function renderPage(lang: Lang, page?: string): string {
   return renderToString(
     <StaticMotionProvider>
       <MotionConfig reducedMotion="user">
-        <App lang={lang} />
+        <App lang={lang} page={page} />
       </MotionConfig>
     </StaticMotionProvider>,
   );

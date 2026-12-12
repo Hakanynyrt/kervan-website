@@ -2,6 +2,7 @@ import {
   KERVAN_BREAKER_URL,
   KERVAN_HEAT_URL,
   KERVAN_SHOP_URL,
+  breadcrumbList,
   ORG_COUNTRY,
   ORG_EMAIL,
   ORG_INSTAGRAM,
@@ -16,6 +17,7 @@ import {
 } from '@kervan/seo';
 import { DICT } from './dict';
 import { pathForLang } from './use-lang';
+import { processPath } from './processes';
 import type { Lang } from '../types';
 
 /* Build-time only (used by src/entry-server.tsx → scripts/prerender.mjs):
@@ -104,11 +106,79 @@ export function homeHead(lang: Lang): HeadInput {
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: m.service.catalogName,
-          itemListElement: m.service.offers.map((o) => ({
-            '@type': 'Offer',
-            itemOffered: { '@type': 'Service', name: o.name, description: o.description },
-          })),
+          // Same order as the process pages (dict services.processes / processPages.pages).
+          itemListElement: m.service.offers.map((o, i) => {
+            const page = DICT[lang].processPages.pages[i];
+            return {
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                name: o.name,
+                description: o.description,
+                ...(page ? { url: processUrl(lang, page.slug) } : {}),
+              },
+            };
+          }),
         },
+      },
+    ],
+  };
+}
+
+/** Absolute URL of a process page in a language ("https://kervanheat.com/sertlestirme"). */
+export function processUrl(lang: Lang, slug: string): string {
+  return SITE + processPath(lang, slug);
+}
+
+/** Reciprocal hreflang alternates of a process page (x-default = Turkish). */
+export function processAlternates(slug: string): HeadAlternates {
+  return {
+    tr: processUrl('tr', slug),
+    en: processUrl('en', slug),
+    xDefault: processUrl('tr', slug),
+  };
+}
+
+/** Head tags for a process page: its own title, description, canonical and hreflang, and a
+ *  Service, a BreadcrumbList and the shared questions as JSON-LD. */
+export function processHead(lang: Lang, slug: string): HeadInput {
+  const pp = DICT[lang].processPages;
+  const page = pp.pages.find((p) => p.slug === slug);
+  if (!page) throw new Error(`unknown process page: ${slug}`);
+  const url = processUrl(lang, slug);
+  return {
+    lang,
+    title: page.title,
+    description: page.description,
+    canonical: url,
+    alternates: processAlternates(slug),
+    ogImage: `${SITE}/og-${lang}-02.png`,
+    siteName: SITE_NAME,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        serviceType: page.name,
+        name: page.h1,
+        description: page.description,
+        url,
+        inLanguage: lang,
+        provider: { '@type': 'Organization', '@id': ORG_ID, name: ORG_REGISTERED_NAME, url: SITE },
+        areaServed: { '@type': 'Country', name: 'Türkiye' },
+      },
+      breadcrumbList([
+        { name: pp.crumbHome, url: pageUrl(lang) },
+        { name: page.name, url },
+      ]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        inLanguage: lang,
+        mainEntity: pp.faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
       },
     ],
   };

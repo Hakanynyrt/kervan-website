@@ -5,9 +5,11 @@ import { isAnimatedClient, PRERENDERED_ATTR, StaticMotionProvider } from '@kerva
 import './styles/globals.css';
 import App from './App';
 import { langFromPath, pathForLang } from './lib/use-lang';
+import { processFromPath, processPath } from './lib/processes';
 
 const el = document.getElementById('root')!;
 const lang = langFromPath(window.location.pathname);
+const page = processFromPath(window.location.pathname);
 
 /** Removes `data-prerendered` once the animated render has committed
  *  (CSS hides the static markup under html.js-anim until then). */
@@ -25,7 +27,7 @@ if (isAnimatedClient() || !el.hasChildNodes()) {
     createRoot(el).render(
       <StrictMode>
         <MotionConfig reducedMotion="user">
-          <App lang={lang} />
+          <App lang={lang} page={page} />
           <RevealRoot />
         </MotionConfig>
       </StrictMode>,
@@ -43,7 +45,7 @@ if (isAnimatedClient() || !el.hasChildNodes()) {
     <StrictMode>
       <StaticMotionProvider>
         <MotionConfig reducedMotion="user">
-          <App lang={lang} />
+          <App lang={lang} page={page} />
         </MotionConfig>
       </StaticMotionProvider>
     </StrictMode>,
@@ -52,5 +54,7 @@ if (isAnimatedClient() || !el.hasChildNodes()) {
 
 // Legacy ?lang=en links on the Turkish URL → the English page (browser only).
 if (lang === 'tr' && new URLSearchParams(window.location.search).get('lang') === 'en') {
-  window.location.replace(pathForLang('en') + window.location.hash);
+  window.location.replace(
+    (page ? processPath('en', page) : pathForLang('en')) + window.location.hash,
+  );
 }

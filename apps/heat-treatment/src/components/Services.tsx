@@ -3,6 +3,7 @@ import { fadeUp, inViewOnce, staggerContainer, useReducedMotion } from '@kervan/
 import type { DictBlock, Lang } from '../types';
 import { H2, SECTION, SEC_HEAD, SEC_LEAD, SPLIT, WRAP } from '../lib/ui';
 import { ReportIcon } from './TechnicalCapacity';
+import { processPath } from '../lib/processes';
 
 interface Props {
   t: DictBlock;
@@ -41,7 +42,16 @@ export default function Services({ t, lang }: Props) {
           {s.processes.map((p) => (
             <motion.li key={p.name} variants={fadeUp} className={ROW}>
               <h3 className="m-0 font-sans text-[19px] min-[721px]:text-[21px] font-bold leading-[1.2] tracking-[-0.015em] text-ink">
-                {p.name}
+                {/* Each process has its own page (what it does, which parts, how we do it). */}
+                <a
+                  href={processPath(lang, p.slug)}
+                  className="inline-flex items-center min-h-11 gap-2 text-ink hover:text-brand hover:underline underline-offset-2"
+                >
+                  {p.name}
+                  <span aria-hidden="true" className="text-brand">
+                    →
+                  </span>
+                </a>
               </h3>
               <p className="m-0 font-sans text-base text-ink-mid max-w-[640px]">{p.body}</p>
             </motion.li>
