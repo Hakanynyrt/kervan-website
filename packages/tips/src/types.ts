@@ -127,6 +127,8 @@ export interface PublicSku {
   image?: string;
   /** Side view, like the catalogue drawing. */
   imageSide?: string;
+  /** 3D model key (`/models/uc/<key>.glb`, unit-size), added at build time when one exists. */
+  model3d?: string;
 }
 
 export interface PublicFamily {

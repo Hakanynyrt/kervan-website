@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { MailButton } from './MailButton';
 import {
@@ -22,7 +22,7 @@ import { LIST_PATH, PARTS_PATH, partItemPath } from '../lib/routes';
 import { localePath } from '../lib/locale-path';
 import type { PartItemLink } from '../lib/part-links';
 import { distinctLabels } from '../lib/part-caption';
-import { tipImg } from '../lib/tip-img';
+import { tipImg, tipModel } from '../lib/tip-img';
 import { sizeOrdinals, tipOptions, tipVariants } from '../lib/tip-options';
 import { replaceSearch } from '../lib/url-state';
 import type { Lang } from '../types';
@@ -47,6 +47,8 @@ import {
 import { FOCUS, OUTLINE_BUTTON, WHATSAPP_BUTTON, whatsappHref, WRAP } from './Layout';
 import { SITE } from '../lib/site';
 import { cardSet, photoImg, photoSet } from '../lib/photo-url';
+
+const PartViewer = lazy(() => import('./PartViewer'));
 
 function availabilityText(s: PublicSku, t: Dict): string {
   const a = s.availability;
@@ -137,6 +139,8 @@ export default function TipProduct({
   const [type, setType] = useState<TipType>(types[0]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState<Added>(null);
+  // "3B incele": the tip's 3D model in place of its pictures (the parts' viewer, a lazy chunk).
+  const [open3d, setOpen3d] = useState(false);
   // `?tip=` from a filtered search result preselects that type (after hydration; the
   // prerender always shows the first type).
   useEffect(() => {
@@ -357,19 +361,47 @@ export default function TipProduct({
           )}
           {(sku?.image || f?.imageRear) && (
             <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-              {sku?.image && (
-                <figure className="m-0 overflow-hidden rounded-md border border-hair bg-stage">
-                  <img
-                    key={sku.image}
-                    src={tipImg(sku.image)}
-                    width={800}
-                    height={533}
-                    alt={tf.renderAlt(quoteName, t.tip[opt.tipType])}
-                    // The page's largest picture when no real photo is above it (the LCP, 2026-12 scan).
-                    fetchPriority={photos.length ? undefined : 'high'}
-                    decoding="async"
-                    className="block h-auto w-full"
+              {sku?.image && open3d && sku.model3d && (
+                <div>
+                  <Suspense fallback={<div className="aspect-video w-full rounded-md bg-pstage" />}>
+                    <PartViewer
+                      src={tipModel(sku.model3d)}
+                      label={tf.renderAlt(quoteName, t.tip[opt.tipType])}
+                      t={t}
+                      zoom={0.6}
+                    />
+                  </Suspense>
+                  <Button
+                    label={t.parts.viewer.close}
+                    variant="ghost"
+                    onClick={() => setOpen3d(false)}
+                    className="mt-2 px-0 font-sans font-normal text-ink-mid underline hover:bg-none hover:text-ink"
                   />
+                </div>
+              )}
+              {sku?.image && !(open3d && sku.model3d) && (
+                <figure className="m-0 overflow-hidden rounded-md border border-hair bg-stage">
+                  <div className="relative">
+                    <img
+                      key={sku.image}
+                      src={tipImg(sku.image)}
+                      width={800}
+                      height={533}
+                      alt={tf.renderAlt(quoteName, t.tip[opt.tipType])}
+                      // The page's largest picture when no real photo is above it (the LCP, 2026-12 scan).
+                      fetchPriority={photos.length ? undefined : 'high'}
+                      decoding="async"
+                      className="block h-auto w-full"
+                    />
+                    {sku.model3d && (
+                      <Button
+                        label={t.parts.viewer.open}
+                        variant="primary"
+                        onClick={() => setOpen3d(true)}
+                        className="absolute right-3 bottom-3 px-4 font-sans"
+                      />
+                    )}
+                  </div>
                   {sku.imageSide && (
                     <img
                       key={sku.imageSide}

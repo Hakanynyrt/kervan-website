@@ -42,11 +42,14 @@ export default function PartViewer({
   label,
   t,
   showFitted = true,
+  zoom = 1,
 }: {
   src: string;
   label: string;
   t: Dict;
   showFitted?: boolean;
+  /** Start distance as a share of the bounding-sphere fit: a long, thin tip fills more of the frame at 0.6. */
+  zoom?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -171,7 +174,7 @@ export default function PartViewer({
         model.position.sub(b.getCenter(new THREE.Vector3()));
         // fit: the camera keeps its direction, its distance follows the model's size
         const r = b.getSize(new THREE.Vector3()).length() / 2;
-        const d = (r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.05;
+        const d = (r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.05 * zoom;
         home.current.set(0.62, 0.36, 0.95).setLength(d);
         camera.position.copy(home.current);
         camera.near = d / 50;
@@ -254,7 +257,7 @@ export default function PartViewer({
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [src, reduced]);
+  }, [src, reduced, zoom]);
 
   return (
     <div className="relative">

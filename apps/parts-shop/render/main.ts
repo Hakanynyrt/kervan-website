@@ -1,8 +1,9 @@
 // Build-time render page. scripts/render-tips.ts loads it in headless Chromium and calls
-// window.renderTip(spec) once per SKU; the result is two transparent WebP data URLs.
+// window.renderTip(spec) once per SKU; the result is two transparent WebP data URLs. For the 3D
+// viewer it calls window.tipMesh(spec): the same geometry as arrays (scripts/tip-glb.ts writes the GLB).
 import * as THREE from 'three';
 import type { TipSpec } from '@kervan/tips';
-import { buildTip, maxRadius } from './tipgen';
+import { buildTip, MAT, maxRadius } from './tipgen';
 
 /** Brand "Forge Ember" (tokens.css --color-brand); a render-only rim light colour. */
 const EMBER = 0xe8431b;
@@ -14,9 +15,20 @@ export const SIZES: Record<View, { large: [number, number]; small: [number, numb
   rear: { large: [1200, 800], small: [480, 320] },
 };
 
+/** One tip's welded mesh for the 3D viewer (scripts/tip-glb.ts writes the GLB), base64 typed arrays. */
+export interface TipMesh {
+  /** Float32 xyz, millimetres: tool axis along +X, centred on the origin (PartViewer's frame). */
+  position: string;
+  /** Float32 xyz unit normals. */
+  normal: string;
+  /** Uint32 triangle indices per material slot (MAT: body, ground, machined, cone); empty ones left out. */
+  parts: { mat: number; index: string }[];
+}
+
 declare global {
   interface Window {
     renderTip: (spec: TipSpec, view?: View) => Promise<{ large: string; small: string }>;
+    tipMesh: (spec: TipSpec) => TipMesh;
     renderReady: boolean;
   }
 }
@@ -254,5 +266,76 @@ window.renderTip = async (spec: TipSpec, view: View = 'hero') => {
   mesh.geometry.dispose();
   for (const m of mats) m.dispose();
   return { large, small: smallUrl };
+};
+const b64 = (a: ArrayBufferView): string => {
+  const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+
+/**
+ * The same geometry as the pictures, for the 3D viewer, turned so the tool axis runs along +X and
+ * centred. Positions are snapped to the grid the GLB stores them on (int16 over the largest
+ * coordinate) and normals to int8: the cuts compute the same corner separately for each sliver
+ * that meets there, a hair apart, and only welded do the slivers form a surface the simplifier can
+ * merge (scripts/tip-glb.ts). Vertices are shared where position and normal agree, so hard edges
+ * stay hard; triangles the snap collapses are dropped.
+ */
+window.tipMesh = (spec: TipSpec): TipMesh => {
+  const mats = Object.values(MAT).map(() => new THREE.MeshBasicMaterial());
+  const mesh = buildTip(spec, mats);
+  const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+  const p = g.getAttribute('position');
+  const n = g.getAttribute('normal');
+  const slotOf = (gr: { materialIndex?: number }) => {
+    const m = ([] as THREE.Material[]).concat(mesh.material)[gr.materialIndex ?? 0];
+    const i = mats.indexOf(m as THREE.MeshBasicMaterial);
+    return i < 0 ? MAT.BODY : i;
+  };
+  // local (x, y, z) → viewer (y - L/2, -x, z): the renders' turn, axis along +X, centred
+  const at = (i: number) => [p.getY(i) - spec.L / 2, -p.getX(i), p.getZ(i)];
+  let lim = 0;
+  for (let i = 0; i < p.count; i++) for (const c of at(i)) lim = Math.max(lim, Math.abs(c));
+  const step = lim / 32767;
+  const groups = g.groups.length ? g.groups : [{ start: 0, count: p.count, materialIndex: 0 }];
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const seen = new Map<string, number>();
+  const parts = new Map<number, number[]>();
+  for (const gr of groups) {
+    const out = parts.get(slotOf(gr)) ?? [];
+    parts.set(slotOf(gr), out);
+    for (let t = gr.start; t + 2 < gr.start + gr.count; t += 3) {
+      const tri: number[] = [];
+      for (let i = t; i < t + 3; i++) {
+        const q = at(i).map((c) => Math.round(c / step));
+        const w = [n.getY(i), -n.getX(i), n.getZ(i)].map((c) => Math.round(c * 127));
+        const k = `${q.join(',')}|${w.join(',')}`;
+        let v = seen.get(k);
+        if (v === undefined) {
+          v = pos.length / 3;
+          seen.set(k, v);
+          pos.push(...q.map((c) => c * step));
+          const l = Math.hypot(...w) || 1;
+          nor.push(...w.map((c) => c / l));
+        }
+        tri.push(v);
+      }
+      // collapsed by the snap: two corners on one grid point
+      if (new Set(tri).size === 3) out.push(...tri);
+    }
+  }
+  mesh.geometry.dispose();
+  if (g !== mesh.geometry) g.dispose();
+  for (const m of mats) m.dispose();
+  return {
+    position: b64(new Float32Array(pos)),
+    normal: b64(new Float32Array(nor)),
+    parts: [...parts]
+      .filter(([, idx]) => idx.length)
+      .sort(([a], [b]) => a - b)
+      .map(([mat, idx]) => ({ mat, index: b64(new Uint32Array(idx)) })),
+  };
 };
 window.renderReady = true;
