@@ -323,6 +323,7 @@ export default function TipProduct({
                   height={720}
                   alt={tf.realPhotoAlt(quoteName, i + 1)}
                   loading={i ? 'lazy' : undefined}
+                  fetchPriority={i ? undefined : 'high'}
                   decoding="async"
                   className="block h-auto w-full rounded-md border border-hair bg-bg-warm"
                 />
@@ -342,6 +343,7 @@ export default function TipProduct({
                   width={800}
                   height={533}
                   alt={tf.sampleAlt(quoteName, sample.name)}
+                  fetchPriority={photos.length ? undefined : 'high'}
                   decoding="async"
                   className="block h-auto w-full"
                 />
@@ -363,6 +365,8 @@ export default function TipProduct({
                     width={800}
                     height={533}
                     alt={tf.renderAlt(quoteName, t.tip[opt.tipType])}
+                    // The page's largest picture when no real photo is above it (the LCP, 2026-12 scan).
+                    fetchPriority={photos.length ? undefined : 'high'}
                     decoding="async"
                     className="block h-auto w-full"
                   />

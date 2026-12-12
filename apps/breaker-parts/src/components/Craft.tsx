@@ -1,6 +1,7 @@
 import { KERVAN_HEAT_URL } from '@kervan/seo';
 import type { DictBlock, Lang } from '../types';
 import { H2, SECTION, WRAP } from '../lib/ui';
+import { photoSrcSet } from '../lib/home-photos';
 
 interface Props {
   t: DictBlock;
@@ -10,6 +11,12 @@ interface Props {
 const PHOTOS = [
   '/photos/atolye/torna-holu-02-w1280.webp',
   '/photos/atolye/cnc-machining-w1280.webp',
+];
+/** Shown widths (globals.css `.kv-craft`, `.kv-craft-ph`: 3fr 2fr beside the text from 1081 px,
+ *  full width below, 1fr 1fr on phones). */
+const SIZES = [
+  '(max-width: 720px) 50vw, (max-width: 1080px) 60vw, 380px',
+  '(max-width: 720px) 50vw, (max-width: 1080px) 40vw, 260px',
 ];
 
 /** İmalathanemiz (`#craft`): two workshop photos, the body and the material / process table,
@@ -24,10 +31,12 @@ export default function Craft({ t, lang }: Props) {
     <section id="craft" aria-labelledby="craft-title" className={`${SECTION} bg-bg-soft`}>
       <div className={`${WRAP} kv-craft`}>
         <div className="kv-craft-ph">
-          {photos.map((p) => (
+          {photos.map((p, i) => (
             <img
               key={p.img}
               src={p.img}
+              srcSet={photoSrcSet(p.img)}
+              sizes={SIZES[i]}
               alt={`${p.name}: ${p.desc}`}
               width={1280}
               height={960}

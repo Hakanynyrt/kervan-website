@@ -20,7 +20,7 @@ export const PRODUCTS: Product[] = [
       '/photos/uclar/keski-palet-01-w640.webp 640w, /photos/uclar/keski-palet-01-w1280.webp 1280w',
     detailImage: '/photos/uclar/keski-detay-01-w1000.webp',
     detailImageSrcSet:
-      '/photos/uclar/keski-detay-01-w640.webp 640w, /photos/uclar/keski-detay-01-w1000.webp 1000w',
+      '/photos/uclar/keski-detay-01-w640.webp 640w, /photos/uclar/keski-detay-01-w800.webp 800w, /photos/uclar/keski-detay-01-w1000.webp 1000w',
     tr: {
       name: 'Keski',
       tagline: 'Kırıcının ucu — taşla, betonla, asfaltla ilk temas.',

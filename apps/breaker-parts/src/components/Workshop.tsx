@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import type { DictBlock } from '../types';
 import { H2, SECTION, WRAP } from '../lib/ui';
-import { HERO_PHOTO } from '../lib/home-photos';
+import { HERO_PHOTO, photoSrcSet } from '../lib/home-photos';
 import { ArrowLeft, ArrowRight, PlayIcon } from './icons';
 
 interface Props {
@@ -101,11 +101,19 @@ export default function Workshop({ t }: Props) {
             />
           </div>
         </div>
-        <div ref={railRef} className="kv-rail" role="region" aria-label={a.title} tabIndex={0}>
+        <div ref={railRef} className="kv-rail" role="region" aria-label={a.rail} tabIndex={0}>
           {items.map((it, i) => {
             const alt = it.desc ? `${it.name}: ${it.desc}` : it.name;
             const pic = near && it.img && (
-              <img src={it.img} alt={alt} loading="lazy" decoding="async" />
+              <img
+                src={it.img}
+                srcSet={photoSrcSet(it.img)}
+                // globals.css `.kv-rail`: four columns, three from 1080 px, 72% on phones.
+                sizes="(max-width: 720px) 72vw, (max-width: 1080px) 33vw, 300px"
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+              />
             );
             return (
               <figure key={it.name}>

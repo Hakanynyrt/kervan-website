@@ -68,6 +68,7 @@ export interface Dict {
     cartHint: string;
     /** The header cart link's accessible name, with the number of items once known. */
     cartLabel: (n: number) => string;
+    /** The language link's accessible name; it starts with the visible text (WCAG 2.5.3). */
     langLabel: string;
     langOther: string;
     /** Header utility group (language, cart, quote). */
@@ -734,7 +735,7 @@ export const DICT: Record<Lang, Dict> = {
       cart: 'Palet',
       cartHint: '(sepetiniz)',
       cartLabel: (n) => `Palet (sepetiniz)${n ? `, ${n} ürün` : ''}`,
-      langLabel: 'English',
+      langLabel: 'EN, English',
       langOther: 'EN',
       tools: 'Hızlı erişim',
       theme: { label: 'Tema', auto: 'Otomatik', light: 'Açık', dark: 'Koyu' },
@@ -1833,7 +1834,7 @@ export const DICT: Record<Lang, Dict> = {
       cart: 'Cart',
       cartHint: '',
       cartLabel: (n) => `Cart${n ? `, ${n} ${n === 1 ? 'item' : 'items'}` : ''}`,
-      langLabel: 'Türkçe',
+      langLabel: 'TR, Türkçe',
       langOther: 'TR',
       tools: 'Quick links',
       theme: { label: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark' },

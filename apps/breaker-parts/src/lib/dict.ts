@@ -118,6 +118,7 @@ export const DICT: Dict = {
     },
     atolye: {
       title: 'Atölye',
+      rail: 'Atölye fotoğrafları',
       video: 'Video',
       prev: 'Önceki',
       next: 'Sonraki',
@@ -916,6 +917,7 @@ export const DICT: Dict = {
     },
     atolye: {
       title: 'Workshop',
+      rail: 'Workshop photos',
       video: 'Video',
       prev: 'Previous',
       next: 'Next',

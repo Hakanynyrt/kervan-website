@@ -536,7 +536,10 @@ function Cards({
                     }
                     width={480}
                     height={pic.photo ? 360 : 320}
-                    loading="lazy"
+                    // The first row (two cards on phones) is in the first screen of the brand and
+                    // list pages, and the first card is their largest picture (2026-12 scan).
+                    loading={i < 2 ? undefined : 'lazy'}
+                    fetchPriority={i ? undefined : 'high'}
                     decoding="async"
                     className={`block aspect-[3/2] h-auto w-full border-b border-hair bg-stage ${pic.photo ? 'object-cover' : 'object-contain'}`}
                   />

@@ -122,6 +122,8 @@ export interface DictBlock {
   };
   atolye: {
     title: string;
+    /** The photo rail's own name (a scrollable region; the section already carries `title`). */
+    rail: string;
     /** Badge on a video card. */
     video: string;
     /** Rail buttons (aria-labels). */
