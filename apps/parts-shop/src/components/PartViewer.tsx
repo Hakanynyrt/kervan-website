@@ -64,6 +64,9 @@ export default function PartViewer({
   /** Fitted parts and their cut faces, hidden for Burçsuz. */
   const fittedParts = useRef<THREE.Object3D[]>([]);
   const fittedOn = useRef(showFitted);
+  /** Cut-face materials, drawn only while cutting: pulled towards the camera (polygon offset), the back
+   *  faces otherwise win at shoulders and silhouettes and leave ember specks on the whole part. */
+  const capMats = useRef<THREE.Material[]>([]);
 
   useEffect(() => {
     fittedOn.current = showFitted;
@@ -73,6 +76,7 @@ export default function PartViewer({
   useEffect(() => {
     cutOn.current = cut;
     plane.current.constant = cut ? 0 : NO_CUT;
+    for (const mat of capMats.current) mat.visible = cut;
     const v = view.current;
     if (cut && v) v.controls.autoRotate = false;
   }, [cut, state]);
@@ -183,6 +187,7 @@ export default function PartViewer({
         controls.minDistance = d * 0.4;
         controls.maxDistance = d * 2;
         const caps: [THREE.Mesh, THREE.Mesh][] = [];
+        const mats: THREE.Material[] = [];
         const fittedList: THREE.Object3D[] = [];
         model.traverse((o) => {
           const m = o as THREE.Mesh;
@@ -203,20 +208,20 @@ export default function PartViewer({
           let fitted = false;
           for (let a: THREE.Object3D | null = m; a; a = a.parent)
             if (a.name.startsWith('fitted')) fitted = true;
-          const cap = new THREE.Mesh(
-            m.geometry,
-            new THREE.MeshBasicMaterial({
-              color: fitted ? CUT_FITTED : CUT,
-              side: THREE.BackSide,
-              clippingPlanes: [plane.current],
-              toneMapped: false,
-              // a bushing's outer diameter lies exactly on the head's bore: without this the cut face and the
-              // other part's bore surface share a depth and flicker into stripes (owner: "kesitte … tırtıklı")
-              polygonOffset: true,
-              polygonOffsetFactor: -1,
-              polygonOffsetUnits: -4,
-            }),
-          );
+          const capMat = new THREE.MeshBasicMaterial({
+            color: fitted ? CUT_FITTED : CUT,
+            side: THREE.BackSide,
+            clippingPlanes: [plane.current],
+            toneMapped: false,
+            visible: cutOn.current,
+            // a bushing's outer diameter lies exactly on the head's bore: without this the cut face and the
+            // other part's bore surface share a depth and flicker into stripes (owner: "kesitte … tırtıklı")
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -4,
+          });
+          mats.push(capMat);
+          const cap = new THREE.Mesh(m.geometry, capMat);
           caps.push([m, cap]);
           if (fitted) fittedList.push(m, cap);
         });
@@ -230,6 +235,7 @@ export default function PartViewer({
         }
         for (const o of fittedList) o.visible = fittedOn.current;
         fittedParts.current = fittedList;
+        capMats.current = mats;
         scene.add(model);
         setState('ready');
         loop();
