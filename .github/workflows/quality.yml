@@ -61,9 +61,9 @@ jobs:
         run: |
           args=""
           for u in $LIST; do args="$args --url=$u"; done
-          npx -y @lhci/cli@0.14.0 collect $args --numberOfRuns=3 \
+          npx -y @lhci/cli@0.16.1 collect $args --numberOfRuns=3 \
             --settings.chromeFlags="--headless=new --no-sandbox"
-          npx -y @lhci/cli@0.14.0 upload --target=filesystem --outputDir=lhci-report
+          npx -y @lhci/cli@0.16.1 upload --target=filesystem --outputDir=lhci-report
           node -e '
             const m = require("./lhci-report/manifest.json");
             const p = (x) => (x == null ? "–" : Math.round(x * 100));
@@ -111,7 +111,7 @@ jobs:
       - name: Scan
         continue-on-error: true
         run: |
-          npx -y -p unlighthouse@0.19.1 unlighthouse-ci --site https://kiriciparca.com \
+          npx -y -p unlighthouse@0.20.0 unlighthouse-ci --site https://kiriciparca.com \
             --output-path unlighthouse --build-static --reporter jsonExpanded \
             --samples 1 --throttle --mobile 2>&1 | tail -40
       - name: Keep the report

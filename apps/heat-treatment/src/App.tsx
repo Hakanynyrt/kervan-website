@@ -52,10 +52,12 @@ function AppBody({ lang }: Props) {
         <Craft t={t} />
         <About t={t} />
         <Contact t={t} />
+        {/* Inside <main> so the fixed button sits in a landmark (axe "region"); it is fixed, so
+            the place in the DOM does not move it. */}
+        {(!isStatic || clientReady) && <WhatsAppFAB t={t} />}
       </main>
       <Footer t={t} lang={lang} />
 
-      {(!isStatic || clientReady) && <WhatsAppFAB t={t} />}
       <ConsentBanner t={t.consent} />
     </>
   );

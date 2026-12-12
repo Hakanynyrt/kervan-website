@@ -37,11 +37,12 @@ export default function PlantPhoto({ t }: Props) {
           className="absolute inset-0 size-full object-cover object-[50%_100%]"
         />
       </div>
-      <div className="absolute inset-x-0 bottom-0 pointer-events-none">
+      {/* The figcaption is a direct child of the figure (HTML requires it); the chip is a span. */}
+      <figcaption className="absolute inset-x-0 bottom-0 pointer-events-none">
         <div className={`${WRAP} flex justify-start pb-4 min-[721px]:justify-end min-[721px]:pb-8`}>
-          <figcaption className="kv-chip">{p.caption}</figcaption>
+          <span className="kv-chip">{p.caption}</span>
         </div>
-      </div>
+      </figcaption>
     </figure>
   );
 }

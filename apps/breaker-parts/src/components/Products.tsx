@@ -4,18 +4,13 @@ import type { DictBlock, Lang } from '../types';
 import { useLocalePath } from '../lib/locale-path';
 import { shopUrl } from '../lib/shop';
 import { WRAP } from '../lib/ui';
+import { photoSrcSet } from '../lib/home-photos';
 import { ArrowOut, ArrowRight } from './icons';
 
 interface Props {
   t: DictBlock;
   lang: Lang;
 }
-
-/** `-w1280.webp` photos also have a `-w640.webp` copy for phones. */
-const srcSet = (img: string) =>
-  img.endsWith('-w1280.webp')
-    ? `${img.replace('-w1280.webp', '-w640.webp')} 640w, ${img} 1280w`
-    : undefined;
 
 /**
  * The four product families (`#products`): large cards (2 × 2 on every width) that open the
@@ -42,7 +37,7 @@ export default function Products({ t, lang }: Props) {
               <div className="kv-card-ph">
                 <img
                   src={it.img}
-                  srcSet={srcSet(it.img)}
+                  srcSet={photoSrcSet(it.img)}
                   sizes="(max-width: 720px) 50vw, 600px"
                   width={1280}
                   height={720}

@@ -68,9 +68,11 @@ function AppBody() {
           )}
           <Route path="*" element={<NotFound t={t} />} />
         </Routes>
+        {/* Inside <main> so the fixed button sits in a landmark (axe "region"); it is fixed, so
+            the place in the DOM does not move it. */}
+        {!ownerPage && <WhatsAppFAB t={t} />}
       </main>
       {!ownerPage && <Footer t={t} />}
-      {!ownerPage && <WhatsAppFAB t={t} />}
 
       <ScrollToTop />
     </div>
