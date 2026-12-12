@@ -20,12 +20,15 @@
 //   (design.md "Motion"); caption files are served as text/vtt;
 // - no prerendered link to a shared palet (`/palet?p=`), and no JSON file carries a price (prices
 //   ship only in each page's own props, never in bulk);
+// - every 3D model (.glb) is unit-size, with no real unit left in it (glb-units.mjs; owner,
+//   2026-12-12: a model in metres could be measured and gives the drawing away);
 // - at most MAX_FILES files (Pages limit).
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { checkOffer, offersIn } from './offer-check.mjs';
+import { unitProblems } from './glb-units.mjs';
 
 const DIST = path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), 'dist');
 const FORBIDDEN = [
@@ -48,11 +51,13 @@ const FORBIDDEN = [
 ];
 
 const files = [];
+const models = [];
 const walk = (d) => {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) walk(p);
     else if (/\.(html|js|css|json|txt|xml|vtt)$/.test(e.name)) files.push(p);
+    else if (e.name.endsWith('.glb')) models.push(p);
   }
 };
 walk(DIST);
@@ -255,7 +260,8 @@ for (const f of files) {
       enItemOpen.set(file, !noindex);
       if (noindex) continue;
       if (EN_ITEMS_HELD) problems.push(`${rel}: should be noindex (EN_PART_ITEMS is 'held')`);
-      if (!/"@type":\s*"Offer"/.test(s)) problems.push(`${rel}: open English item without an Offer`);
+      if (!/"@type":\s*"Offer"/.test(s))
+        problems.push(`${rel}: open English item without an Offer`);
     }
     indexable++;
     // hreflang of indexable pages only (the cart and /urun/ pages pair with each other, noindex).
@@ -363,6 +369,11 @@ if (process.env.VITE_TIP_IMG_BASE) {
 }
 if (total > MAX_FILES)
   problems.push(`dist: ${total} files, more than ${MAX_FILES} (Pages limit 20,000)`);
+// 3D models: unit-size only (the file name is public; the reason names no size).
+for (const m of models) {
+  const bad = unitProblems(fs.readFileSync(m));
+  if (bad.length) problems.push(`${path.relative(DIST, m)}: real size left (${bad.join('; ')})`);
+}
 if (problems.length) {
   process.stderr.write(
     `check-dist: ${problems.length} problem(s)\n${problems.slice(0, 20).join('\n')}\n`,
@@ -376,5 +387,5 @@ process.stdout.write(
   `check-dist: English part items: ${enOpen} open, ${enItemOpen.size - enOpen} held\n`,
 );
 process.stdout.write(
-  `check-dist: ${pages} pages ok (${indexable} indexable, all in the sitemaps, ${lastmods.length} with lastmod; reachable by links except the part items warned about), ${total} files\n`,
+  `check-dist: ${pages} pages ok (${indexable} indexable, all in the sitemaps, ${lastmods.length} with lastmod; reachable by links except the part items warned about), ${total} files, ${models.length} unit-size 3D models\n`,
 );
