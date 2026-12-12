@@ -1,7 +1,9 @@
 {
   "version": 1,
   "description": "Pages Functions run for pages (the day/night middleware) and /api/* (the endpoints, untouched by the middleware); the immutable assets are served straight from the CDN.",
-  "include": ["/*"],
+  "include": [
+    "/*"
+  ],
   "exclude": [
     "/assets/*",
     "/photos/*",
@@ -24,6 +26,7 @@
     "/og-tr-02.png",
     "/og-en-02.png",
     "/favicon.ico",
+    "/llms.txt",
     "/robots.txt",
     "/sitemap.xml",
     "/models/*"

@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { durations, editorialEase, useReducedMotion } from '@kervan/motion';
 import type { Lang, DictBlock } from '../types';
 import { pathForLang, rememberLang } from '../lib/use-lang';
+import { processPath } from '../lib/processes';
 import { ThemeSelect } from '@kervan/ui';
 import { Button } from '@astryxdesign/core/Button';
 import { SOLID_HOVER, WRAP } from '../lib/ui';
@@ -21,9 +22,11 @@ interface Props {
   t: DictBlock;
   /** Tab is shown only while the server has confirmed an owner session. */
   techAuthed: boolean;
+  /** A process page's slug: the section links then lead to the home page's sections. */
+  page?: string;
 }
 
-export default function Nav({ lang, t, techAuthed }: Props) {
+export default function Nav({ lang, t, techAuthed, page }: Props) {
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
   const menuBtn = useRef<HTMLButtonElement>(null);
@@ -42,7 +45,10 @@ export default function Nav({ lang, t, techAuthed }: Props) {
 
   // The language toggle is a real link to the other-language URL of this page.
   const otherLang: Lang = lang === 'tr' ? 'en' : 'tr';
-  const otherHref = pathForLang(otherLang);
+  const otherHref = page ? processPath(otherLang, page) : pathForLang(otherLang);
+  const selfHref = page ? processPath(lang, page) : pathForLang(lang);
+  // On a process page the section links lead to the home page (its form stays on this page).
+  const base = page ? pathForLang(lang) : '';
   const onLangClick = (e: MouseEvent<HTMLAnchorElement>) => {
     rememberLang(otherLang);
     // Keep the visitor's section: carry the current #hash over.
@@ -59,11 +65,11 @@ export default function Nav({ lang, t, techAuthed }: Props) {
   };
 
   const links = [
-    { href: '#teknik-kapasite', label: t.nav.capacity },
-    { href: '#hizmetler', label: t.nav.services },
-    ...(techAuthed ? [{ href: '#teknik-bilgiler', label: t.nav.tech }] : []),
-    { href: '#tesisimiz', label: t.nav.craft },
-    { href: '#hakkimizda', label: t.nav.about },
+    { href: `${base}#teknik-kapasite`, label: t.nav.capacity },
+    { href: `${base}#hizmetler`, label: t.nav.services },
+    ...(techAuthed ? [{ href: `${base}#teknik-bilgiler`, label: t.nav.tech }] : []),
+    { href: `${base}#tesisimiz`, label: t.nav.craft },
+    { href: `${base}#hakkimizda`, label: t.nav.about },
     { href: '#contact', label: t.nav.contact },
   ];
 
@@ -113,7 +119,7 @@ export default function Nav({ lang, t, techAuthed }: Props) {
               l === lang ? (
                 <a
                   key={l}
-                  href={pathForLang(l)}
+                  href={selfHref}
                   lang={l}
                   aria-current="page"
                   className={`${langCell} text-ink bg-bg-soft`}
