@@ -48,6 +48,9 @@ export const DEFAULT_INCLUDED_ANGLE: Record<'moil' | 'conical' | 'chisel' | 'pyr
  */
 export const CHISEL_LAND_PER_D = 0.17;
 
+/** Pyramid square land (side of the flat at the point) per unit D, 4 mm minimum. */
+export const PYRAMID_LAND_PER_D = 0.12;
+
 /** One axisymmetric section of the tool: radius r from y0 to y1 (step into the next included). */
 export interface SpecSection {
   r: number;
@@ -243,8 +246,9 @@ export function renderSpec(
     land = r1(own ? a.chiselLandMm! : Math.max(3, CHISEL_LAND_PER_D * D));
     if (!own) A.push(`chisel edge land unknown → ${CHISEL_LAND_PER_D}·D`);
   } else if (type === 'pyramid') {
-    // A square land of about 0.06 × D (4 mm min), like OEM points.
-    land = r1(Math.max(4, 0.06 * D));
+    // A square land of 0.12 × D (4 mm min). Was 0.06 × D; owner, 2026-12-12: "piramit uçta uç
+    // kısımlarındaki kare daha büyük olsun", picked 12 % from 6/12/18/25 % renders.
+    land = r1(Math.max(4, PYRAMID_LAND_PER_D * D));
   }
   const chiselEdge = a.chiselEdge ?? 'perpendicular';
   if ((type === 'chisel' || type === 'pyramid') && a.chiselEdge == null)
