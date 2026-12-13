@@ -61,8 +61,6 @@ export interface Dict {
     skip: string;
     /** Short group names for the category bar (tips first, then PART_KEYS). */
     groups: { tips: string } & Record<PartKey, string>;
-    /** Phone call on the phones' bottom bar ("Telefon": "Ara" is the search button). */
-    call: string;
     cart: string;
     /** Shown once, next to the header's cart link: "(sepetiniz)", since "palet" is the owner's word. */
     cartHint: string;
@@ -627,6 +625,68 @@ export interface Dict {
   };
   /** The line an e-mail button shows after a click, for computers with no mail program (MailButton). */
   mailHelp: { note: string; copyAddr: string; copyText: string; copied: string };
+  /** The quote form at the foot of every page but the palet (QuoteForm, functions/api/teklif.ts). */
+  quoteForm: {
+    title: string;
+    lead: string;
+    required: string;
+    name: string;
+    company: string;
+    email: string;
+    /** The visitor's WhatsApp number (owner, 2026-12-13: WhatsApp or e-mail, no phone calls). */
+    phone: string;
+    message: string;
+    /** The request list: one row per breaker and part, 1 to hundreds of rows. */
+    items: {
+      title: string;
+      hint: string;
+      breaker: string;
+      part: string;
+      qty: string;
+      breakerPlaceholder: string;
+      partPlaceholder: string;
+      /** "Satır 3" before each field's accessible name. */
+      row: (n: number) => string;
+      /** The arrow button that opens the suggestions without typing. */
+      browse: string;
+      models: (n: number) => string;
+      /** Part suggestions; free text is fine too. */
+      parts: string[];
+      add: string;
+      remove: (n: number) => string;
+      count: (n: number) => string;
+      clear: string;
+      paste: string;
+      pasteLabel: string;
+      pasteHint: string;
+      pasteButton: string;
+      pasteCancel: string;
+      pasted: (n: number) => string;
+      pasteNone: string;
+      full: (max: number) => string;
+    };
+    /** File picker: button, hint, the chosen files' line, remove-all button. */
+    files: string;
+    filesPick: string;
+    filesNone: string;
+    filesHint: string;
+    filesClear: string;
+    fileError: { count: string; size: string; type: string };
+    emailError: string;
+    submit: string;
+    sending: string;
+    success: string;
+    /** Error line: lead + WhatsApp link + or + e-mail link + tail. */
+    errorLead: string;
+    errorOr: string;
+    errorTail: string;
+    /** "Bilgileriniz yalnızca … " + link to the KVKK text. */
+    privacy: string;
+    privacyLink: string;
+    whatsappLabel: string;
+    whatsappLink: string;
+    emailLabel: string;
+  };
   footer: {
     legal: string;
     docs: string;
@@ -731,7 +791,6 @@ export const DICT: Record<Lang, Dict> = {
         'asinma-plakasi': 'Aşınma plakası',
         'tamir-takimi': 'Tamir takımı',
       },
-      call: 'Telefon',
       cart: 'Palet',
       cartHint: '(sepetiniz)',
       cartLabel: (n) => `Palet (sepetiniz)${n ? `, ${n} ürün` : ''}`,
@@ -1720,6 +1779,78 @@ export const DICT: Record<Lang, Dict> = {
       copyText: 'İstek metnini kopyala',
       copied: 'Kopyalandı',
     },
+    quoteForm: {
+      title: 'Teklif isteyin',
+      lead: 'Kırıcınızın marka ve modelini ve ihtiyacınız olan parçayı listeye ekleyin: tek parça da olur, yüzlerce satır da. İş günlerinde 2 saat içinde WhatsApp’tan veya e-postayla dönüş yapıyoruz.',
+      required: '* işaretli alanlar zorunludur.',
+      name: 'Ad soyad *',
+      company: 'Firma',
+      email: 'E-posta *',
+      phone: 'WhatsApp numarası',
+      message: 'Not (isteğe bağlı)',
+      items: {
+        title: 'Talep listesi',
+        hint: 'Yazmaya başlayın ya da oktan seçin. Listeniz Excel’deyse sütunları kopyalayıp ilk kutuya yapıştırabilirsiniz.',
+        breaker: 'Kırıcı marka / model',
+        part: 'Ne lazım?',
+        qty: 'Adet',
+        breakerPlaceholder: 'Örn. marka ve model',
+        partPlaceholder: 'Uç, burç, piston…',
+        row: (n) => `Satır ${n}`,
+        browse: 'Listeden seç',
+        models: (n) => `${n} model`,
+        parts: [
+          'Kırıcı ucu (keski)',
+          'Kırıcı ucu (sivri)',
+          'Kırıcı ucu (küt)',
+          'Kırıcı ucu (piramit)',
+          'Alt gövde',
+          'Burç',
+          'Kama',
+          'Saplama',
+          'Piston',
+          'Akümülatör parçası',
+          'Aşınma plakası',
+          'Tamir takımı',
+        ],
+        add: '+ Satır ekle',
+        remove: (n) => `Satır ${n}’i sil`,
+        count: (n) => `${n} satır`,
+        clear: 'Listeyi temizle',
+        paste: 'Excel’den toplu yapıştır',
+        pasteLabel: 'Listeyi buraya yapıştırın',
+        pasteHint:
+          'Her satır bir kalem: marka/model, ne lazım, adet sütunları (Excel’den kopyalanan sütunlar olduğu gibi okunur).',
+        pasteButton: 'Listeye ekle',
+        pasteCancel: 'Vazgeç',
+        pasted: (n) => `${n} satır eklendi.`,
+        pasteNone: 'Yapıştırılan metinde satır bulunamadı.',
+        full: (max) =>
+          `Listeye en fazla ${max} satır sığar; daha uzun listeyi Excel dosyası olarak ekleyin.`,
+      },
+      files: 'Fotoğraf, çizim veya liste dosyası',
+      filesPick: 'Dosya seç',
+      filesNone: 'Dosya seçilmedi',
+      filesHint: 'İsteğe bağlı. En fazla 5 dosya, toplam 8 MB (JPG, PNG, PDF, Excel, CSV).',
+      filesClear: 'Dosyaları kaldır',
+      fileError: {
+        count: 'En fazla 5 dosya ekleyebilirsiniz.',
+        size: 'Dosyaların toplamı 8 MB’ı geçmemeli.',
+        type: 'Yalnızca JPG, PNG, PDF, Excel veya CSV dosyası ekleyebilirsiniz.',
+      },
+      emailError: 'Geçerli bir e-posta adresi yazın.',
+      submit: 'Teklif iste',
+      sending: 'Gönderiliyor…',
+      success: 'Talebiniz bize ulaştı. İş günlerinde 2 saat içinde dönüş yapacağız.',
+      errorLead: 'Talebiniz gönderilemedi. Lütfen tekrar deneyin ya da bize ',
+      errorOr: ' veya e-postayla yazın: ',
+      errorTail: '.',
+      privacy: 'Bilgileriniz yalnızca teklifiniz için kullanılır. ',
+      privacyLink: 'Kişisel verilerin korunması',
+      whatsappLabel: 'WhatsApp',
+      whatsappLink: 'WhatsApp’tan yazın',
+      emailLabel: 'E-posta',
+    },
     footer: {
       legal: 'Üretici ve satıcı',
       docs: 'Yasal',
@@ -1830,7 +1961,6 @@ export const DICT: Record<Lang, Dict> = {
         'asinma-plakasi': 'Wear plates',
         'tamir-takimi': 'Repair kits',
       },
-      call: 'Call',
       cart: 'Cart',
       cartHint: '',
       cartLabel: (n) => `Cart${n ? `, ${n} ${n === 1 ? 'item' : 'items'}` : ''}`,
@@ -2830,6 +2960,77 @@ export const DICT: Record<Lang, Dict> = {
       copyAddr: 'Copy the address',
       copyText: 'Copy the request text',
       copied: 'Copied',
+    },
+    quoteForm: {
+      title: 'Request a quote',
+      lead: 'Add your breaker’s make and model and the part you need to the list: one part or hundreds of rows. We reply within 2 hours on working days, by WhatsApp or e-mail.',
+      required: 'Fields marked * are required.',
+      name: 'Full name *',
+      company: 'Company',
+      email: 'E-mail *',
+      phone: 'WhatsApp number',
+      message: 'Note (optional)',
+      items: {
+        title: 'Request list',
+        hint: 'Start typing or pick from the arrow. If your list is in Excel, copy the columns and paste them into the first box.',
+        breaker: 'Breaker make / model',
+        part: 'What do you need?',
+        qty: 'Qty',
+        breakerPlaceholder: 'E.g. make and model',
+        partPlaceholder: 'Tip, bushing, piston…',
+        row: (n) => `Row ${n}`,
+        browse: 'Pick from the list',
+        models: (n) => `${n} ${n === 1 ? 'model' : 'models'}`,
+        parts: [
+          'Breaker tip (chisel)',
+          'Breaker tip (moil)',
+          'Breaker tip (blunt)',
+          'Breaker tip (pyramid)',
+          'Front head',
+          'Bushing',
+          'Key',
+          'Tie rod',
+          'Piston',
+          'Accumulator part',
+          'Wear plate',
+          'Repair kit',
+        ],
+        add: '+ Add a row',
+        remove: (n) => `Delete row ${n}`,
+        count: (n) => `${n} ${n === 1 ? 'row' : 'rows'}`,
+        clear: 'Clear the list',
+        paste: 'Paste from Excel',
+        pasteLabel: 'Paste your list here',
+        pasteHint:
+          'One item per line: make/model, what you need, quantity columns (columns copied from Excel are read as they are).',
+        pasteButton: 'Add to the list',
+        pasteCancel: 'Cancel',
+        pasted: (n) => `${n} ${n === 1 ? 'row' : 'rows'} added.`,
+        pasteNone: 'No rows found in the pasted text.',
+        full: (max) => `The list holds up to ${max} rows; attach a longer list as an Excel file.`,
+      },
+      files: 'Photo, drawing or list file',
+      filesPick: 'Choose files',
+      filesNone: 'No file chosen',
+      filesHint: 'Optional. Up to 5 files, 8 MB in total (JPG, PNG, PDF, Excel, CSV).',
+      filesClear: 'Remove the files',
+      fileError: {
+        count: 'You can add up to 5 files.',
+        size: 'The files must not exceed 8 MB in total.',
+        type: 'Only JPG, PNG, PDF, Excel or CSV files can be added.',
+      },
+      emailError: 'Enter a valid e-mail address.',
+      submit: 'Request a quote',
+      sending: 'Sending…',
+      success: 'Your request has reached us. We will reply within 2 hours on working days.',
+      errorLead: 'Your request could not be sent. Please try again or write to us on ',
+      errorOr: ' or by e-mail: ',
+      errorTail: '.',
+      privacy: 'Your details are used only for your quote. ',
+      privacyLink: 'Personal data protection',
+      whatsappLabel: 'WhatsApp',
+      whatsappLink: 'Write on WhatsApp',
+      emailLabel: 'E-mail',
     },
     footer: {
       legal: 'Manufacturer and seller',

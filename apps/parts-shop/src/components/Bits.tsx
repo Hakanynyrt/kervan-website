@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { ORG_PHONE_E164 } from '@kervan/seo';
 import { MAX_QTY } from '../lib/cart';
 import type { Dict } from '../lib/dict';
 import { LEGAL, legalPath } from '../lib/legal';
@@ -316,13 +315,6 @@ export function StickyQuote({
         >
           {onAdd ? t.nav.order.whatsapp : undefined}
         </Button>
-        <Button
-          href={`tel:${ORG_PHONE_E164}`}
-          label={t.nav.call}
-          variant="secondary"
-          size="lg"
-          className={`shrink-0 ${onAdd ? 'px-3 min-[400px]:px-4' : 'px-5'} ${OUTLINE_BUTTON}`}
-        />
       </div>
     </div>
   );

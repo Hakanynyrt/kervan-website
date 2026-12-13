@@ -5,6 +5,7 @@ import { ORG_PHONE, ORG_PHONE_E164, ORG_SOCIALS, ORG_TRADING_NAME } from '@kerva
 import type { Dict } from '../lib/dict';
 import type { FinderMake } from '../lib/finder';
 import { localePath } from '../lib/locale-path';
+import { QuoteForm } from './QuoteForm';
 import {
   CART_PATH,
   LIST_PATH,
@@ -77,18 +78,10 @@ interface Props {
   children: ReactNode;
 }
 
-/** "Sipariş: WhatsApp · +90 …": how to order, in the header of every page (only that since
- *  2026-11-13: payment is told once, under the page's order buttons); `phoneClass` hides the
- *  number where the bar is short of room. */
-function OrderLine({
-  t,
-  phoneClass = '',
-  className = '',
-}: {
-  t: Dict;
-  phoneClass?: string;
-  className?: string;
-}) {
+/** "Sipariş: WhatsApp": how to order, in the header of every page (only that since 2026-11-13:
+ *  payment is told once, under the page's order buttons; no phone number since 2026-12-13, owner:
+ *  WhatsApp or e-mail, no calls). */
+function OrderLine({ t, className = '' }: { t: Dict; className?: string }) {
   // Phones: vertical padding on the inline links gives a 44 px tap target without changing the
   // line (inline padding does not move the line box).
   const link = `underline decoration-hair-strong underline-offset-[3px] hover:text-brand-hi max-lg:py-[14px] ${FOCUS}`;
@@ -98,12 +91,6 @@ function OrderLine({
       <a href={whatsappHref(t.nav.quoteText)} className={`text-ink ${link}`}>
         {t.nav.order.whatsapp}
       </a>
-      <span className={phoneClass}>
-        {' · '}
-        <a href={`tel:${ORG_PHONE_E164}`} className={`whitespace-nowrap text-ink ${link}`}>
-          {ORG_PHONE}
-        </a>
-      </span>
     </p>
   );
 }
@@ -255,7 +242,7 @@ export default function Layout({
           className={`border-t border-hair ${home ? 'hidden md:block' : ''}`}
         >
           {/* From 768 px every item fits (lib/header-bar.test.ts: TR and EN, 768-1440 px): 13.5 px
-              type below 1024 px, the phone number on the right only from 1280 px. */}
+              type below 1024 px. */}
           <div
             className={`${WRAP} flex items-center justify-between gap-2 min-[56.25rem]:gap-4 lg:gap-5`}
           >
@@ -306,7 +293,6 @@ export default function Layout({
               </a>
               <OrderLine
                 t={t}
-                phoneClass="hidden xl:inline"
                 className="hidden whitespace-nowrap border-l border-hair pl-4 text-[13.5px] lg:block xl:pl-5"
               />
             </div>
@@ -352,11 +338,15 @@ export default function Layout({
       <main id="icerik" tabIndex={-1}>
         {children}
       </main>
+      {/* The quote form above the footer on every page but the palet (it sends its own order). */}
+      {path !== CART_PATH && <QuoteForm t={t} lang={lang} />}
       {/* Phones (below 640 px; owner, 2026-11-13: shorter): the link lists stand in two columns
           (the shop's groups beside the corporate sites and the legal texts, the contact lines
           beside the social profiles), the seller block across both. The seller's name is in that
           block only; the last line is the © / image-rights note. */}
-      <footer className="mt-12 border-t-2 border-ink bg-bg-soft md:mt-24">
+      <footer
+        className={`border-t-2 border-ink bg-bg-soft ${path === CART_PATH ? 'mt-12 md:mt-24' : ''}`}
+      >
         <div className={WRAP}>
           <div className="flex flex-col gap-4 border-b border-hair py-6 sm:flex-row sm:items-center sm:justify-between sm:py-8">
             <a href={localePath('/', lang)} className={`flex items-center gap-3 ${FOCUS}`}>
