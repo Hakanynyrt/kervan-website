@@ -87,7 +87,7 @@ export function FinderPickProvider({ children }: { children: ReactNode }) {
 type Index = readonly MakeModels<ModelRef>[];
 let indexReq: Promise<Index> | null = null;
 /** The names-only index, fetched once per page (a failure is retried on the next use). */
-const loadIndex = (): Promise<Index> =>
+export const loadIndex = (): Promise<Index> =>
   (indexReq ??= fetch(sourceUrl(MODEL_INDEX_PATH))
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : Promise.reject(new Error(`${r.status}`))))
     .catch((e: unknown) => {

@@ -2,6 +2,7 @@
  * kiriciparca.com/api/teklif: the quote form at the foot of the shop's pages
  * (src/components/QuoteForm.tsx). The shop's own function, unrelated to the other two sites:
  * same-origin POST (multipart), honeypot, field and file checks (functions/_lib/quote.ts), then
+ * the request list (rows of breaker, part, quantity; a long list also goes as a CSV), then
  * one e-mail through Brevo from the shop's own domain to the shop's sales inbox, with the
  * visitor as Reply-To. Nothing is stored and no field or file content is logged.
  *
@@ -14,9 +15,12 @@
  * 'nokey' or 'honeypot'), never a body or key. The form shows success only when `delivered`.
  */
 import {
+  ITEMS_CSV_FROM,
   QUOTE_LIMITS,
   checkFiles,
+  cleanItems,
   isQuoteEmail,
+  itemsCsv,
   quoteMail,
   safeFileName,
   toBase64,
@@ -73,6 +77,13 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
 
   if (!q.name || !isQuoteEmail(q.email)) return json({ ok: false, error: 'validation' }, 422);
 
+  let items: ReturnType<typeof cleanItems> = [];
+  try {
+    items = cleanItems(JSON.parse(String(form.get('items') ?? '[]').slice(0, 200_000)));
+  } catch {
+    items = [];
+  }
+
   const uploads = form
     .getAll('attachment')
     .filter((v): v is File => typeof v !== 'string' && (v.size > 0 || v.name !== ''));
@@ -86,9 +97,16 @@ export const onRequestPost = async ({ request, env }: Ctx): Promise<Response> =>
     content: toBase64(f.bytes),
   }));
 
+  if (items.length >= ITEMS_CSV_FROM)
+    attachment.push({
+      name: 'talep-listesi.csv',
+      content: toBase64(new TextEncoder().encode(itemsCsv(items))),
+    });
+
   if (!env.BREVO_API_KEY) return json({ ok: true, delivered: false, status: 'nokey' });
   const { subject, text } = quoteMail(
     q,
+    items,
     attachment.map((a) => a.name),
   );
   try {

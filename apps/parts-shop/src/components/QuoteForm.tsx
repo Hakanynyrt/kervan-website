@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput, type TextInputType } from '@astryxdesign/core/TextInput';
-import { ORG_PHONE, ORG_PHONE_E164 } from '@kervan/seo';
 import {
   QUOTE_EXTENSIONS,
   QUOTE_LIMITS,
@@ -17,21 +16,24 @@ import { localePath } from '../lib/locale-path';
 import type { Lang } from '../types';
 import { SHOP_EMAIL } from '../lib/site';
 import { FIELD_RING, FIELD_TEXT, FOCUS, WRAP, whatsappHref } from './Layout';
+import { QuoteItems, filledItems, newRow, type ItemRow } from './QuoteItems';
 
 const ACCEPT = QUOTE_EXTENSIONS.map((e) => `.${e}`).join(',');
-const EMPTY = { name: '', company: '', email: '', phone: '', breaker: '', message: '' };
+const EMPTY = { name: '', company: '', email: '', phone: '', message: '' };
 type Key = keyof typeof EMPTY;
 type State = 'idle' | 'sending' | 'success' | 'error';
 
 /**
  * "Teklif isteyin": the quote form at the foot of every page but the palet (owner, 2026-12-13:
- * kervanheat.com's form brings many requests). Posts same-origin to the shop's own function
+ * kervanheat.com's form brings many requests). Contact is WhatsApp or e-mail only (owner,
+ * 2026-12-13: no phone calls). The request list (`QuoteItems`) takes one row or hundreds. Posts same-origin to the shop's own function
  * (`functions/api/teklif.ts`), which e-mails the request to the shop's sales inbox. Success is
  * shown only when the server says the e-mail went out; it counts one `form` conversion.
  */
 export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
   const q = t.quoteForm;
   const [values, setValues] = useState(EMPTY);
+  const [rows, setRows] = useState<ItemRow[]>(() => [newRow()]);
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<FileProblem | null>(null);
   const [emailError, setEmailError] = useState(false);
@@ -68,6 +70,7 @@ export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
     setState('sending');
     const fd = new FormData();
     for (const k of Object.keys(EMPTY) as Key[]) fd.append(k, values[k]);
+    fd.append('items', JSON.stringify(filledItems(rows)));
     fd.append('page', window.location.href.slice(0, QUOTE_LIMITS.page));
     const trap = (e.currentTarget.elements.namedItem('hp_ref') as HTMLInputElement | null)?.value;
     fd.append('hp_ref', trap ?? '');
@@ -87,6 +90,7 @@ export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
       if (r.ok && j.delivered === true) {
         setState('success');
         setValues(EMPTY);
+        setRows(() => [newRow()]);
         clearFiles();
         trackConversion('form');
       } else setState('error');
@@ -127,22 +131,13 @@ export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
           </h2>
           <p className="m-0 mt-3 max-w-[46ch] font-sans text-base text-ink-mid">{q.lead}</p>
           <dl className="m-0 mt-6 grid max-w-[46ch] grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-t border-hair pt-4 font-sans text-base">
-            <dt className="text-ink-mid">{q.phoneLabel}</dt>
-            <dd className="m-0">
-              <a
-                href={`tel:${ORG_PHONE_E164}`}
-                className={`text-ink underline-offset-2 hover:underline ${FOCUS}`}
-              >
-                {ORG_PHONE}
-              </a>
-            </dd>
-            <dt className="text-ink-mid">WhatsApp</dt>
+            <dt className="text-ink-mid">{q.whatsappLabel}</dt>
             <dd className="m-0">
               <a
                 href={whatsappHref(t.nav.quoteText)}
                 className={`text-ink underline-offset-2 hover:underline ${FOCUS}`}
               >
-                {ORG_PHONE}
+                {q.whatsappLink}
               </a>
             </dd>
             <dt className="text-ink-mid">{q.emailLabel}</dt>
@@ -185,7 +180,7 @@ export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
             )}
           </div>
           {input('phone', 'tel', 'tel')}
-          <div className="sm:col-span-2">{input('breaker')}</div>
+          <QuoteItems t={t} rows={rows} setRows={setRows} />
           <TextArea
             id="q-message"
             label={q.message}
@@ -269,10 +264,14 @@ export function QuoteForm({ t, lang }: { t: Dict; lang: Lang }) {
             >
               {q.errorLead}
               <a
-                href={`tel:${ORG_PHONE_E164}`}
+                href={whatsappHref(t.nav.quoteText)}
                 className="whitespace-nowrap underline underline-offset-2"
               >
-                {ORG_PHONE}
+                WhatsApp
+              </a>
+              {q.errorOr}
+              <a href={`mailto:${SHOP_EMAIL}`} className="underline underline-offset-2">
+                {SHOP_EMAIL}
               </a>
               {q.errorTail}
             </p>
