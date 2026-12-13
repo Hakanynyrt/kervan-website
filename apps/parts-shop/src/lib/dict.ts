@@ -627,6 +627,37 @@ export interface Dict {
   };
   /** The line an e-mail button shows after a click, for computers with no mail program (MailButton). */
   mailHelp: { note: string; copyAddr: string; copyText: string; copied: string };
+  /** The quote form at the foot of every page but the palet (QuoteForm, functions/api/teklif.ts). */
+  quoteForm: {
+    title: string;
+    lead: string;
+    required: string;
+    name: string;
+    company: string;
+    email: string;
+    phone: string;
+    breaker: string;
+    message: string;
+    /** File picker: button, hint, the chosen files' line, remove-all button. */
+    files: string;
+    filesPick: string;
+    filesNone: string;
+    filesHint: string;
+    filesClear: string;
+    fileError: { count: string; size: string; type: string };
+    emailError: string;
+    submit: string;
+    sending: string;
+    success: string;
+    /** Error line: lead + phone link + tail. */
+    errorLead: string;
+    errorTail: string;
+    /** "Bilgileriniz yalnızca … " + link to the KVKK text. */
+    privacy: string;
+    privacyLink: string;
+    phoneLabel: string;
+    emailLabel: string;
+  };
   footer: {
     legal: string;
     docs: string;
@@ -1719,6 +1750,37 @@ export const DICT: Record<Lang, Dict> = {
       copyAddr: 'Adresi kopyala',
       copyText: 'İstek metnini kopyala',
       copied: 'Kopyalandı',
+    },
+    quoteForm: {
+      title: 'Teklif isteyin',
+      lead: 'Kırıcınızın marka ve modelini, ihtiyacınız olan ucu veya parçayı yazın. İş günlerinde 2 saat içinde dönüş yapıyoruz.',
+      required: '* işaretli alanlar zorunludur.',
+      name: 'Ad soyad *',
+      company: 'Firma',
+      email: 'E-posta *',
+      phone: 'Telefon',
+      breaker: 'Kırıcı marka / model',
+      message: 'Ne lazım? (uç tipi, parça adı, adet)',
+      files: 'Fotoğraf veya çizim',
+      filesPick: 'Dosya seç',
+      filesNone: 'Dosya seçilmedi',
+      filesHint: 'İsteğe bağlı. En fazla 3 dosya, toplam 8 MB (JPG, PNG, PDF).',
+      filesClear: 'Dosyaları kaldır',
+      fileError: {
+        count: 'En fazla 3 dosya ekleyebilirsiniz.',
+        size: 'Dosyaların toplamı 8 MB’ı geçmemeli.',
+        type: 'Yalnızca JPG, PNG veya PDF dosyası ekleyebilirsiniz.',
+      },
+      emailError: 'Geçerli bir e-posta adresi yazın.',
+      submit: 'Teklif iste',
+      sending: 'Gönderiliyor…',
+      success: 'Talebiniz bize ulaştı. İş günlerinde 2 saat içinde dönüş yapacağız.',
+      errorLead: 'Talebiniz gönderilemedi. Lütfen tekrar deneyin ya da bizi arayın: ',
+      errorTail: '.',
+      privacy: 'Bilgileriniz yalnızca teklifiniz için kullanılır. ',
+      privacyLink: 'Kişisel verilerin korunması',
+      phoneLabel: 'Telefon',
+      emailLabel: 'E-posta',
     },
     footer: {
       legal: 'Üretici ve satıcı',
@@ -2830,6 +2892,37 @@ export const DICT: Record<Lang, Dict> = {
       copyAddr: 'Copy the address',
       copyText: 'Copy the request text',
       copied: 'Copied',
+    },
+    quoteForm: {
+      title: 'Request a quote',
+      lead: 'Tell us your breaker’s make and model and the tip or part you need. We reply within 2 hours on working days.',
+      required: 'Fields marked * are required.',
+      name: 'Full name *',
+      company: 'Company',
+      email: 'E-mail *',
+      phone: 'Phone',
+      breaker: 'Breaker make / model',
+      message: 'What do you need? (tip type, part name, quantity)',
+      files: 'Photo or drawing',
+      filesPick: 'Choose files',
+      filesNone: 'No file chosen',
+      filesHint: 'Optional. Up to 3 files, 8 MB in total (JPG, PNG, PDF).',
+      filesClear: 'Remove the files',
+      fileError: {
+        count: 'You can add up to 3 files.',
+        size: 'The files must not exceed 8 MB in total.',
+        type: 'Only JPG, PNG or PDF files can be added.',
+      },
+      emailError: 'Enter a valid e-mail address.',
+      submit: 'Request a quote',
+      sending: 'Sending…',
+      success: 'Your request has reached us. We will reply within 2 hours on working days.',
+      errorLead: 'Your request could not be sent. Please try again or call us: ',
+      errorTail: '.',
+      privacy: 'Your details are used only for your quote. ',
+      privacyLink: 'Personal data protection',
+      phoneLabel: 'Phone',
+      emailLabel: 'E-mail',
     },
     footer: {
       legal: 'Manufacturer and seller',

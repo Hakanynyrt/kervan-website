@@ -5,6 +5,7 @@ import { ORG_PHONE, ORG_PHONE_E164, ORG_SOCIALS, ORG_TRADING_NAME } from '@kerva
 import type { Dict } from '../lib/dict';
 import type { FinderMake } from '../lib/finder';
 import { localePath } from '../lib/locale-path';
+import { QuoteForm } from './QuoteForm';
 import {
   CART_PATH,
   LIST_PATH,
@@ -352,11 +353,15 @@ export default function Layout({
       <main id="icerik" tabIndex={-1}>
         {children}
       </main>
+      {/* The quote form above the footer on every page but the palet (it sends its own order). */}
+      {path !== CART_PATH && <QuoteForm t={t} lang={lang} />}
       {/* Phones (below 640 px; owner, 2026-11-13: shorter): the link lists stand in two columns
           (the shop's groups beside the corporate sites and the legal texts, the contact lines
           beside the social profiles), the seller block across both. The seller's name is in that
           block only; the last line is the © / image-rights note. */}
-      <footer className="mt-12 border-t-2 border-ink bg-bg-soft md:mt-24">
+      <footer
+        className={`border-t-2 border-ink bg-bg-soft ${path === CART_PATH ? 'mt-12 md:mt-24' : ''}`}
+      >
         <div className={WRAP}>
           <div className="flex flex-col gap-4 border-b border-hair py-6 sm:flex-row sm:items-center sm:justify-between sm:py-8">
             <a href={localePath('/', lang)} className={`flex items-center gap-3 ${FOCUS}`}>
