@@ -61,8 +61,6 @@ export interface Dict {
     skip: string;
     /** Short group names for the category bar (tips first, then PART_KEYS). */
     groups: { tips: string } & Record<PartKey, string>;
-    /** Phone call on the phones' bottom bar ("Telefon": "Ara" is the search button). */
-    call: string;
     cart: string;
     /** Shown once, next to the header's cart link: "(sepetiniz)", since "palet" is the owner's word. */
     cartHint: string;
@@ -793,7 +791,6 @@ export const DICT: Record<Lang, Dict> = {
         'asinma-plakasi': 'Aşınma plakası',
         'tamir-takimi': 'Tamir takımı',
       },
-      call: 'Telefon',
       cart: 'Palet',
       cartHint: '(sepetiniz)',
       cartLabel: (n) => `Palet (sepetiniz)${n ? `, ${n} ürün` : ''}`,
@@ -1964,7 +1961,6 @@ export const DICT: Record<Lang, Dict> = {
         'asinma-plakasi': 'Wear plates',
         'tamir-takimi': 'Repair kits',
       },
-      call: 'Call',
       cart: 'Cart',
       cartHint: '',
       cartLabel: (n) => `Cart${n ? `, ${n} ${n === 1 ? 'item' : 'items'}` : ''}`,
