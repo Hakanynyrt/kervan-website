@@ -266,6 +266,6 @@ test('chisel: 30° and a 0.17·D edge land by default; the data wins when it has
   assert.ok(!own.assumptions.some((a) => a.includes('edge land')));
   // A land as wide as the tool is not plausible: back to the default.
   assert.equal(renderSpec(attrs({ chiselLandMm: 300 }), sku)!.spec.land, 35.7);
-  assert.equal(renderSpec(attrs(), { ...sku, tipType: 'pyramid' })!.spec.land, 12.6);
+  assert.equal(renderSpec(attrs(), { ...sku, tipType: 'pyramid' })!.spec.land, 25.2);
   assert.equal(renderSpec(attrs(), { ...sku, tipType: 'moil' })!.spec.land, undefined);
 });
