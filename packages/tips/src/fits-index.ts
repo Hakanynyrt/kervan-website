@@ -124,6 +124,65 @@ export function buildFitsIndex(c: PublicCatalog): FitsIndex {
   return { schema: 1, families, breakers: list };
 }
 
+/** Working diameters this close are one tool (a drawing's rounding, e.g. 99 and 100), not two. */
+const SAME_TOOL_MM = 2;
+
+/**
+ * Breakers whose tips span more than one working diameter, by shop page slug. A breaker takes
+ * one tool diameter, so at least one catalogue link or record of such a breaker is wrong: the
+ * catalogue records one tool under two diameters in places (same flats and slot, another Ø),
+ * and it lists some breakers under another class's tool. The import cannot tell which record
+ * is right, so the shop's build counts these breakers and refuses new ones (build-catalog.ts).
+ * 2026-12-15: the HB 4200 (Ø180) was offered two Ø165 tips this way.
+ */
+export function mixedDiameterBreakers(c: PublicCatalog): { slug: string; diametersMm: number[] }[] {
+  const index = buildFitsIndex(c);
+  const out: { slug: string; diametersMm: number[] }[] = [];
+  for (const b of index.breakers) {
+    const ds = [...new Set(b.families.map((i) => index.families[i].d))].sort((x, y) => x - y);
+    if (ds.length > 1 && ds[ds.length - 1] - ds[0] > SAME_TOOL_MM)
+      out.push({ slug: b.slug, diametersMm: ds });
+  }
+  return out.sort((a, b) => (a.slug < b.slug ? -1 : 1));
+}
+
+/**
+ * The mixed-diameter breakers known on 2026-12-15 and not decided yet. Each needs a document
+ * (the maker's parts list, Kervan's own drawing) or the owner's word that names the breaker and
+ * its diameter; then the wrong link goes to `WRONG_FITS` (public.ts) and the breaker leaves this
+ * list. A breaker whose two diameters are both confirmed right stays here with a note. Nothing
+ * is added to this list to get a build through: a new breaker is decided first.
+ */
+export const MIXED_DIAMETER_PENDING: readonly string[] = [
+  'berco/bb-62',
+  'bti/bt-810',
+  'dehaco/dhb-1500-s',
+  'dehaco/dhb-2000-s',
+  'furukawa/hb-15g',
+  'jcb/hm-2460-q',
+  'jcb/hm-4160-q',
+  'kent/khb-150',
+  'kent/khb-15g-ii',
+  'kent/khb-200',
+  'kent/khb-20g-ii',
+  'komac/kb-1500',
+  'komac/kb-2000',
+  'krupp/hm-2200-new',
+  'krupp/hm-2600',
+  'mega/220',
+  'o-k/h-45-s',
+  'ocm/8',
+  'omd/100',
+  'omd/8',
+  'soosan/sb-130',
+  'soosan/sb-140',
+  'stanley/mb-80-ex',
+];
+
+/** Slugs of `mixed` that are not on the review list: new contradictions, to decide before they ship. */
+export const unreviewedMixedDiameter = (mixed: readonly { slug: string }[]): string[] =>
+  mixed.map((b) => b.slug).filter((s) => !MIXED_DIAMETER_PENDING.includes(s));
+
 /** Breakers of `index` grouped by make (makes A–Z, models in index order), with counts. */
 export function groupByMake(
   index: FitsIndex,
