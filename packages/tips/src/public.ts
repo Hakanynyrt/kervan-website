@@ -128,21 +128,51 @@ export const isHiddenBreaker = (b: { brand: string; model: string; slug?: string
  * HB 4200's group three times, with the same flats and slot, as Ø165 twice and Ø180 once. The
  * maker's own spare parts list gives a 180 mm shank, and Kervan's own drawing of that tool
  * (Ø180) names the HB 4200 and the Krupp HM 2500 Marathon, so those two keep the Ø180 family
- * only. A link is dropped only for a breaker a document names: the group's other breakers stay
- * on the review list (`MIXED_DIAMETER_PENDING` in fits-index.ts) until one does.
+ * only (the two Ø165 records have since left the catalogue as a whole: `WRONG_RECORDS`).
+ * 2026-12-15, second pass (owner: "kalan 23 kırıcıyı da doğrula ve düzelt"): each of the other
+ * breakers with tips of two diameters was checked against Kervan's own drawings and the makers'
+ * documents. Fourteen have a document that names the breaker with its tool diameter: Kervan's
+ * drawings (Krupp HM 2600 and HM 2200 Ø180; Kent KHB 150 and Furukawa HB 15G Ø120; Kent KHB 200
+ * and Mega 220 Ø135; Soosan SB 130 and Stanley MB 80 EX Ø165) and the makers' own tables (Kent
+ * 15G II and Komac KB 1500 120 mm, Komac KB 2000 135 mm, Soosan SB 140 165 mm, OMD 8 46 mm, OMD
+ * 100 114 mm). A link is dropped only for a breaker a document names: the breakers that only
+ * third-party tool tables cover stay on the review list (`MIXED_DIAMETER_PENDING` in
+ * fits-index.ts) until the owner or a document decides.
+ * The last nine had third-party tool tables only, agreeing on one diameter each; the owner
+ * decided them the same day ("9 kırıcıyı da düzelt"): JCB HM 4160 Q Ø180, JCB HM 2460 Q Ø150,
+ * Dehaco DHB 1500 S and BTI BT 810 Ø120, Dehaco DHB 2000 S and Kent KHB 20G II Ø135, Berco BB 62
+ * Ø62, O&K H 45-S Ø50, OCM 8 Ø46.
  */
 export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
+  'KU135-04': ['diger/bti-bt-810'],
+  'KU135-15': [
+    'diger/dehaco-dhb-1500-s',
+    'diger/kent-khb-150',
+    'diger/kent-khb-15g-ii',
+    'furukawa/hb-15g',
+    'komac/kb-1500',
+  ],
   'KU135-21': ['diger/komatsu-jthb-20'],
-  'KU145-03': ['furukawa/hb-20g'],
+  'KU145-03': [
+    'diger/dehaco-dhb-2000-s',
+    'diger/kent-khb-200',
+    'diger/kent-khb-20g-ii',
+    'furukawa/hb-20g',
+    'komac/kb-2000',
+    'mega/220',
+  ],
   'KU146-07': ['diger/komatsu-jthb-30'],
   'KU155-02': ['atlas-copco/mb-500'],
-  'KU165-02': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
-  'KU165-06': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
-  'KU80-05': ['diger/omal-80', 'diger/star-sh-40'],
+  'KU165-01': ['jcb/hm-2460-q'],
+  'KU63-04': ['diger/o-k-h-45-s'],
+  'KU70-01': ['diger/berco-bb-62'],
+  'KU80-05': ['diger/ocm-8', 'diger/omal-80', 'diger/omd-8', 'diger/star-sh-40'],
   'KU80-07': [
     'diger/idromeccanica-imi-85',
     'diger/mal-80',
     'diger/montabert-brh-40',
+    'diger/ocm-8',
+    'diger/omd-8',
     'diger/promove-pmv-90-p-3sh',
   ],
   'KU85-06': [
@@ -152,6 +182,22 @@ export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
     'furukawa/hb-40g',
     'mega/450',
   ],
+  'KU95-07': ['diger/omd-100'],
+};
+
+/**
+ * Tip families that are a second record of another family's tool under a wrong diameter (same
+ * flats and slot, another Ø; see "Breaker–tip links" in docs/agent/parts-shop.md): family code →
+ * the family that is the right record of that tool. Owner, 2026-12-15: "KU175-05, KU165-02 ve
+ * KU165-06'yı yayından kaldır", after every breaker they were linked to turned out to take the
+ * other family. They are left out of the public catalogue here rather than unpublished in D1,
+ * so the decision is in git; their codes are never reused, and the shop's `_redirects` sends
+ * their old pages to the right record.
+ */
+export const WRONG_RECORDS: Readonly<Record<string, string>> = {
+  'KU165-02': 'KU180-05',
+  'KU165-06': 'KU180-05',
+  'KU175-05': 'KU165-13',
 };
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -315,7 +361,7 @@ export function toPublicCatalog(
   for (const f of families) {
     const attrs = publicAttrs(f.attrs);
     const list = skusBy.get(f.id);
-    if (!attrs || !list?.length) continue;
+    if (!attrs || !list?.length || f.code in WRONG_RECORDS) continue;
     list.sort((a, b) => TIP_TYPES.indexOf(a.tipType) - TIP_TYPES.indexOf(b.tipType));
     // Every tip type of a family costs the same (owner, 2026-10-21: "tüm uç tipleri aynı fiyat"):
     // the chisel's price, else the first priced type's, goes to all its SKUs.

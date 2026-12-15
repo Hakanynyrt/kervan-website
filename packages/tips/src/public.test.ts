@@ -4,6 +4,8 @@ import {
   publicExtras,
   publicProfile,
   toPublicCatalog,
+  WRONG_FITS,
+  WRONG_RECORDS,
   type FamilyRow,
   type FitRow,
   type SkuRow,
@@ -198,31 +200,102 @@ test('every tip type of a family takes the chisel price, else the first priced o
   ]);
 });
 
-test('WRONG_FITS is a plain map of family code to breaker slugs', async () => {
-  const { WRONG_FITS } = await import('./public.ts');
+test('WRONG_FITS is a plain map of family code to breaker slugs', () => {
   for (const [code, slugs] of Object.entries(WRONG_FITS)) {
     assert.match(code, /^KU\d+(?:\.\d+)?-\d{2}$/);
     for (const s of slugs) assert.match(s, /^[a-z0-9-]+\/[a-z0-9-]+$/);
   }
 });
 
-test('the HB 4200 and the HM 2500 Marathon keep their Ø180 tip only; the rest of the group is untouched', () => {
+test('second records of a tool under a wrong diameter are left out; their breakers keep the right record', () => {
   const fam: FamilyRow[] = [
     { id: 1, code: 'KU165-02', attrs: attrs(165), popular_tier: null },
     { id: 2, code: 'KU165-06', attrs: attrs(165), popular_tier: null },
     { id: 3, code: 'KU180-05', attrs: attrs(180), popular_tier: null },
+    { id: 4, code: 'KU175-05', attrs: attrs(175), popular_tier: null },
+    { id: 5, code: 'KU165-13', attrs: attrs(165), popular_tier: null },
   ];
-  const hb = { brand: 'ATLAS COPCO', model: 'HB 4200', slug: 'atlas-copco/hb-4200' };
-  const hm = { brand: 'KRUPP', model: 'HM 2500 Marathon', slug: 'krupp/hm-2500-marathon' };
-  const other = { brand: 'KRUPP', model: 'HM 2600', slug: 'krupp/hm-2600' };
+  const big = [
+    { brand: 'ATLAS COPCO', model: 'HB 4200', slug: 'atlas-copco/hb-4200' },
+    { brand: 'KRUPP', model: 'HM 2500 Marathon', slug: 'krupp/hm-2500-marathon' },
+    { brand: 'KRUPP', model: 'HM 2600', slug: 'krupp/hm-2600' },
+    { brand: 'KRUPP', model: 'HM 2200 New', slug: 'krupp/hm-2200-new' },
+    { brand: 'JCB', model: 'HM 4160 Q', slug: 'jcb/hm-4160-q' },
+  ];
+  const sb = [
+    { brand: 'SOOSAN', model: 'SB 130', slug: 'soosan/sb-130' },
+    { brand: 'SOOSAN', model: 'SB 140', slug: 'soosan/sb-140' },
+    { brand: 'STANLEY', model: 'MB 80 EX', slug: 'stanley/mb-80-ex' },
+  ];
   const c = toPublicCatalog(
     fam,
     fam.map((f) => sku(f.id, `${f.code}-C`)),
-    fam.flatMap((f) => [hb, hm, other].map((b) => ({ family_id: f.id, ...b }))),
+    [
+      ...[1, 2, 3].flatMap((id) => big.map((b) => ({ family_id: id, ...b }))),
+      ...[4, 5].flatMap((id) => sb.map((b) => ({ family_id: id, ...b }))),
+    ],
   );
+  assert.deepEqual(c.families.map((f) => f.code).sort(), ['KU165-13', 'KU180-05']);
   const fitsOf = (slug: string) =>
     c.families.filter((f) => f.fits.some((b) => b.slug === slug)).map((f) => f.code);
-  assert.deepEqual(fitsOf(hb.slug), ['KU180-05']);
-  assert.deepEqual(fitsOf(hm.slug), ['KU180-05']);
-  assert.deepEqual(fitsOf(other.slug), ['KU165-02', 'KU165-06', 'KU180-05']);
+  for (const b of big) assert.deepEqual(fitsOf(b.slug), ['KU180-05'], b.slug);
+  for (const b of sb) assert.deepEqual(fitsOf(b.slug), ['KU165-13'], b.slug);
+  // Each wrong record points at a family that is itself offered.
+  for (const [code, right] of Object.entries(WRONG_RECORDS)) {
+    assert.match(code, /^KU\d+-\d{2}$/);
+    assert.ok(!(right in WRONG_RECORDS), right);
+    assert.ok(!(code in WRONG_FITS), code);
+  }
+});
+
+test('a decided breaker loses only the link to the tip of the other diameter', () => {
+  // [family the breaker does not take, its recorded Ø, stored breaker slug]
+  const dropped: [string, number, string][] = [
+    ['KU135-04', 135, 'diger/bti-bt-810'],
+    ['KU135-15', 135, 'diger/dehaco-dhb-1500-s'],
+    ['KU135-15', 135, 'diger/kent-khb-150'],
+    ['KU135-15', 135, 'diger/kent-khb-15g-ii'],
+    ['KU135-15', 135, 'furukawa/hb-15g'],
+    ['KU135-15', 135, 'komac/kb-1500'],
+    ['KU145-03', 145, 'diger/dehaco-dhb-2000-s'],
+    ['KU145-03', 145, 'diger/kent-khb-200'],
+    ['KU145-03', 145, 'diger/kent-khb-20g-ii'],
+    ['KU145-03', 145, 'komac/kb-2000'],
+    ['KU145-03', 145, 'mega/220'],
+    ['KU165-01', 165, 'jcb/hm-2460-q'],
+    ['KU63-04', 63, 'diger/o-k-h-45-s'],
+    ['KU70-01', 70, 'diger/berco-bb-62'],
+    ['KU80-05', 80, 'diger/ocm-8'],
+    ['KU80-05', 80, 'diger/omd-8'],
+    ['KU80-07', 80, 'diger/ocm-8'],
+    ['KU80-07', 80, 'diger/omd-8'],
+    ['KU95-07', 95, 'diger/omd-100'],
+  ];
+  const codes = [...new Set(dropped.map(([code]) => code))];
+  const fam: FamilyRow[] = [
+    ...codes.map((code, i) => ({
+      id: i + 1,
+      code,
+      attrs: attrs(dropped.find(([c]) => c === code)![1]),
+      popular_tier: null,
+    })),
+    { id: 99, code: 'KU10-01', attrs: attrs(10), popular_tier: null },
+  ];
+  const slugs = [...new Set(dropped.map(([, , slug]) => slug))];
+  const keeper = { brand: 'X', model: 'Keeper 1', slug: 'x/keeper-1' };
+  const c = toPublicCatalog(
+    fam,
+    fam.map((f) => sku(f.id, `${f.code}-C`)),
+    fam.flatMap((f) =>
+      [...slugs.map((slug) => ({ brand: 'X', model: slug, slug })), keeper].map((b) => ({
+        family_id: f.id,
+        ...b,
+      })),
+    ),
+  );
+  const fitsOf = (code: string) => c.families.find((f) => f.code === code)!.fits.map((b) => b.slug);
+  for (const [code, , slug] of dropped) assert.ok(!fitsOf(code).includes(slug), `${code} ${slug}`);
+  // Every family keeps its other breakers, and a family outside the table keeps them all.
+  for (const code of codes) assert.ok(fitsOf(code).includes(keeper.slug), code);
+  assert.deepEqual(fitsOf('KU10-01').sort(), [...slugs, keeper.slug].sort());
 });

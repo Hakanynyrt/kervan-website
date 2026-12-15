@@ -142,12 +142,11 @@ test('a breaker linked to tips of two diameters is reported; one diameter, or a 
 
 test('only breakers outside the review list count as new, and the list is tidy', () => {
   const mixed = [
-    { slug: MIXED_DIAMETER_PENDING[0], diametersMm: [1, 9] },
+    ...MIXED_DIAMETER_PENDING.map((slug) => ({ slug, diametersMm: [1, 9] })),
     { slug: 'rammer/s-1', diametersMm: [100, 120] },
   ];
   assert.deepEqual(unreviewedMixedDiameter(mixed), ['rammer/s-1']);
   assert.deepEqual([...MIXED_DIAMETER_PENDING], [...new Set(MIXED_DIAMETER_PENDING)].sort());
-  // Breakers with a decided fix are off the list (their wrong links are in WRONG_FITS).
-  assert.ok(!MIXED_DIAMETER_PENDING.includes('atlas-copco/hb-4200'));
-  assert.ok(!MIXED_DIAMETER_PENDING.includes('krupp/hm-2500-marathon'));
+  // Every breaker known on 2026-12-15 is decided (its wrong links are in WRONG_FITS).
+  assert.deepEqual([...MIXED_DIAMETER_PENDING], []);
 });
