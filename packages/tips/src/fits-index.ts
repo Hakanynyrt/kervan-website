@@ -147,25 +147,15 @@ export function mixedDiameterBreakers(c: PublicCatalog): { slug: string; diamete
 }
 
 /**
- * The mixed-diameter breakers known on 2026-12-15 and not decided yet. Each needs a document
- * (the maker's parts list, Kervan's own drawing) or the owner's word that names the breaker and
- * its diameter; then the wrong link goes to `WRONG_FITS` (public.ts) and the breaker leaves this
+ * Mixed-diameter breakers that are known and not decided yet. Each needs a document (the
+ * maker's parts list, Kervan's own drawing) or the owner's word that names the breaker and its
+ * diameter; then the wrong link goes to `WRONG_FITS` (public.ts) and the breaker leaves this
  * list. A breaker whose two diameters are both confirmed right stays here with a note. Nothing
  * is added to this list to get a build through: a new breaker is decided first.
- * The nine left after the second pass of 2026-12-15 have third-party tool tables only (no
- * maker's document, no Kervan drawing); the tables agree on one diameter for each.
+ * The 23 breakers known on 2026-12-15 were all decided that day, so the list is empty: any
+ * breaker with tips of two diameters is new and stops the production build.
  */
-export const MIXED_DIAMETER_PENDING: readonly string[] = [
-  'berco/bb-62',
-  'bti/bt-810',
-  'dehaco/dhb-1500-s',
-  'dehaco/dhb-2000-s',
-  'jcb/hm-2460-q',
-  'jcb/hm-4160-q',
-  'kent/khb-20g-ii',
-  'o-k/h-45-s',
-  'ocm/8',
-];
+export const MIXED_DIAMETER_PENDING: readonly string[] = [];
 
 /** Slugs of `mixed` that are not on the review list: new contradictions, to decide before they ship. */
 export const unreviewedMixedDiameter = (mixed: readonly { slug: string }[]): string[] =>

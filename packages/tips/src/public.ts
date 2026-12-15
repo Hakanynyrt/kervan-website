@@ -138,31 +138,55 @@ export const isHiddenBreaker = (b: { brand: string; model: string; slug?: string
  * 100 114 mm). A link is dropped only for a breaker a document names: the breakers that only
  * third-party tool tables cover stay on the review list (`MIXED_DIAMETER_PENDING` in
  * fits-index.ts) until the owner or a document decides.
+ * The last nine had third-party tool tables only, agreeing on one diameter each; the owner
+ * decided them the same day ("9 kırıcıyı da düzelt"): JCB HM 4160 Q Ø180, JCB HM 2460 Q Ø150,
+ * Dehaco DHB 1500 S and BTI BT 810 Ø120, Dehaco DHB 2000 S and Kent KHB 20G II Ø135, Berco BB 62
+ * Ø62, O&K H 45-S Ø50, OCM 8 Ø46.
  */
 export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
-  'KU135-15': ['diger/kent-khb-150', 'diger/kent-khb-15g-ii', 'furukawa/hb-15g', 'komac/kb-1500'],
+  'KU135-04': ['diger/bti-bt-810'],
+  'KU135-15': [
+    'diger/dehaco-dhb-1500-s',
+    'diger/kent-khb-150',
+    'diger/kent-khb-15g-ii',
+    'furukawa/hb-15g',
+    'komac/kb-1500',
+  ],
   'KU135-21': ['diger/komatsu-jthb-20'],
-  'KU145-03': ['diger/kent-khb-200', 'furukawa/hb-20g', 'komac/kb-2000', 'mega/220'],
+  'KU145-03': [
+    'diger/dehaco-dhb-2000-s',
+    'diger/kent-khb-200',
+    'diger/kent-khb-20g-ii',
+    'furukawa/hb-20g',
+    'komac/kb-2000',
+    'mega/220',
+  ],
   'KU146-07': ['diger/komatsu-jthb-30'],
   'KU155-02': ['atlas-copco/mb-500'],
+  'KU165-01': ['jcb/hm-2460-q'],
   'KU165-02': [
     'atlas-copco/hb-4200',
+    'jcb/hm-4160-q',
     'krupp/hm-2200-new',
     'krupp/hm-2500-marathon',
     'krupp/hm-2600',
   ],
   'KU165-06': [
     'atlas-copco/hb-4200',
+    'jcb/hm-4160-q',
     'krupp/hm-2200-new',
     'krupp/hm-2500-marathon',
     'krupp/hm-2600',
   ],
   'KU175-05': ['soosan/sb-130', 'soosan/sb-140', 'stanley/mb-80-ex'],
-  'KU80-05': ['diger/omal-80', 'diger/omd-8', 'diger/star-sh-40'],
+  'KU63-04': ['diger/o-k-h-45-s'],
+  'KU70-01': ['diger/berco-bb-62'],
+  'KU80-05': ['diger/ocm-8', 'diger/omal-80', 'diger/omd-8', 'diger/star-sh-40'],
   'KU80-07': [
     'diger/idromeccanica-imi-85',
     'diger/mal-80',
     'diger/montabert-brh-40',
+    'diger/ocm-8',
     'diger/omd-8',
     'diger/promove-pmv-90-p-3sh',
   ],

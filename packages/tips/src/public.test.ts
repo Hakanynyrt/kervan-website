@@ -206,7 +206,7 @@ test('WRONG_FITS is a plain map of family code to breaker slugs', async () => {
   }
 });
 
-test('the breakers a document names at Ø180 keep that tip only; the rest of the group is untouched', () => {
+test('the breakers decided at Ø180 keep that tip only; a breaker outside the table is untouched', () => {
   const fam: FamilyRow[] = [
     { id: 1, code: 'KU165-02', attrs: attrs(165), popular_tier: null },
     { id: 2, code: 'KU165-06', attrs: attrs(165), popular_tier: null },
@@ -217,8 +217,9 @@ test('the breakers a document names at Ø180 keep that tip only; the rest of the
     { brand: 'KRUPP', model: 'HM 2500 Marathon', slug: 'krupp/hm-2500-marathon' },
     { brand: 'KRUPP', model: 'HM 2600', slug: 'krupp/hm-2600' },
     { brand: 'KRUPP', model: 'HM 2200 New', slug: 'krupp/hm-2200-new' },
+    { brand: 'JCB', model: 'HM 4160 Q', slug: 'jcb/hm-4160-q' },
   ];
-  const other = { brand: 'JCB', model: 'HM 4160 Q', slug: 'jcb/hm-4160-q' };
+  const other = { brand: 'X', model: 'Other 1', slug: 'x/other-1' };
   const c = toPublicCatalog(
     fam,
     fam.map((f) => sku(f.id, `${f.code}-C`)),
@@ -230,20 +231,29 @@ test('the breakers a document names at Ø180 keep that tip only; the rest of the
   assert.deepEqual(fitsOf(other.slug), ['KU165-02', 'KU165-06', 'KU180-05']);
 });
 
-test('a documented breaker loses only the link to the tip of the other diameter', () => {
+test('a decided breaker loses only the link to the tip of the other diameter', () => {
   // [family the breaker does not take, its recorded Ø, stored breaker slug]
   const dropped: [string, number, string][] = [
+    ['KU135-04', 135, 'diger/bti-bt-810'],
+    ['KU135-15', 135, 'diger/dehaco-dhb-1500-s'],
     ['KU135-15', 135, 'diger/kent-khb-150'],
     ['KU135-15', 135, 'diger/kent-khb-15g-ii'],
     ['KU135-15', 135, 'furukawa/hb-15g'],
     ['KU135-15', 135, 'komac/kb-1500'],
+    ['KU145-03', 145, 'diger/dehaco-dhb-2000-s'],
     ['KU145-03', 145, 'diger/kent-khb-200'],
+    ['KU145-03', 145, 'diger/kent-khb-20g-ii'],
     ['KU145-03', 145, 'komac/kb-2000'],
     ['KU145-03', 145, 'mega/220'],
     ['KU175-05', 175, 'soosan/sb-130'],
     ['KU175-05', 175, 'soosan/sb-140'],
     ['KU175-05', 175, 'stanley/mb-80-ex'],
+    ['KU165-01', 165, 'jcb/hm-2460-q'],
+    ['KU63-04', 63, 'diger/o-k-h-45-s'],
+    ['KU70-01', 70, 'diger/berco-bb-62'],
+    ['KU80-05', 80, 'diger/ocm-8'],
     ['KU80-05', 80, 'diger/omd-8'],
+    ['KU80-07', 80, 'diger/ocm-8'],
     ['KU80-07', 80, 'diger/omd-8'],
     ['KU95-07', 95, 'diger/omd-100'],
   ];
