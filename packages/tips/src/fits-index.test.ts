@@ -148,6 +148,23 @@ test('only breakers outside the review list count as new, and the list is tidy',
   assert.deepEqual(unreviewedMixedDiameter(mixed), ['rammer/s-1']);
   assert.deepEqual([...MIXED_DIAMETER_PENDING], [...new Set(MIXED_DIAMETER_PENDING)].sort());
   // Breakers with a decided fix are off the list (their wrong links are in WRONG_FITS).
-  assert.ok(!MIXED_DIAMETER_PENDING.includes('atlas-copco/hb-4200'));
-  assert.ok(!MIXED_DIAMETER_PENDING.includes('krupp/hm-2500-marathon'));
+  for (const slug of [
+    'atlas-copco/hb-4200',
+    'furukawa/hb-15g',
+    'kent/khb-150',
+    'kent/khb-15g-ii',
+    'kent/khb-200',
+    'komac/kb-1500',
+    'komac/kb-2000',
+    'krupp/hm-2200-new',
+    'krupp/hm-2500-marathon',
+    'krupp/hm-2600',
+    'mega/220',
+    'omd/100',
+    'omd/8',
+    'soosan/sb-130',
+    'soosan/sb-140',
+    'stanley/mb-80-ex',
+  ])
+    assert.ok(!MIXED_DIAMETER_PENDING.includes(slug), slug);
 });

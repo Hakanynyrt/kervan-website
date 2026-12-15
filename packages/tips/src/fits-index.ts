@@ -152,31 +152,19 @@ export function mixedDiameterBreakers(c: PublicCatalog): { slug: string; diamete
  * its diameter; then the wrong link goes to `WRONG_FITS` (public.ts) and the breaker leaves this
  * list. A breaker whose two diameters are both confirmed right stays here with a note. Nothing
  * is added to this list to get a build through: a new breaker is decided first.
+ * The nine left after the second pass of 2026-12-15 have third-party tool tables only (no
+ * maker's document, no Kervan drawing); the tables agree on one diameter for each.
  */
 export const MIXED_DIAMETER_PENDING: readonly string[] = [
   'berco/bb-62',
   'bti/bt-810',
   'dehaco/dhb-1500-s',
   'dehaco/dhb-2000-s',
-  'furukawa/hb-15g',
   'jcb/hm-2460-q',
   'jcb/hm-4160-q',
-  'kent/khb-150',
-  'kent/khb-15g-ii',
-  'kent/khb-200',
   'kent/khb-20g-ii',
-  'komac/kb-1500',
-  'komac/kb-2000',
-  'krupp/hm-2200-new',
-  'krupp/hm-2600',
-  'mega/220',
   'o-k/h-45-s',
   'ocm/8',
-  'omd/100',
-  'omd/8',
-  'soosan/sb-130',
-  'soosan/sb-140',
-  'stanley/mb-80-ex',
 ];
 
 /** Slugs of `mixed` that are not on the review list: new contradictions, to decide before they ship. */

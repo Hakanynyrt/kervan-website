@@ -128,21 +128,42 @@ export const isHiddenBreaker = (b: { brand: string; model: string; slug?: string
  * HB 4200's group three times, with the same flats and slot, as Ø165 twice and Ø180 once. The
  * maker's own spare parts list gives a 180 mm shank, and Kervan's own drawing of that tool
  * (Ø180) names the HB 4200 and the Krupp HM 2500 Marathon, so those two keep the Ø180 family
- * only. A link is dropped only for a breaker a document names: the group's other breakers stay
- * on the review list (`MIXED_DIAMETER_PENDING` in fits-index.ts) until one does.
+ * only.
+ * 2026-12-15, second pass (owner: "kalan 23 kırıcıyı da doğrula ve düzelt"): each of the other
+ * breakers with tips of two diameters was checked against Kervan's own drawings and the makers'
+ * documents. Fourteen have a document that names the breaker with its tool diameter: Kervan's
+ * drawings (Krupp HM 2600 and HM 2200 Ø180; Kent KHB 150 and Furukawa HB 15G Ø120; Kent KHB 200
+ * and Mega 220 Ø135; Soosan SB 130 and Stanley MB 80 EX Ø165) and the makers' own tables (Kent
+ * 15G II and Komac KB 1500 120 mm, Komac KB 2000 135 mm, Soosan SB 140 165 mm, OMD 8 46 mm, OMD
+ * 100 114 mm). A link is dropped only for a breaker a document names: the breakers that only
+ * third-party tool tables cover stay on the review list (`MIXED_DIAMETER_PENDING` in
+ * fits-index.ts) until the owner or a document decides.
  */
 export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
+  'KU135-15': ['diger/kent-khb-150', 'diger/kent-khb-15g-ii', 'furukawa/hb-15g', 'komac/kb-1500'],
   'KU135-21': ['diger/komatsu-jthb-20'],
-  'KU145-03': ['furukawa/hb-20g'],
+  'KU145-03': ['diger/kent-khb-200', 'furukawa/hb-20g', 'komac/kb-2000', 'mega/220'],
   'KU146-07': ['diger/komatsu-jthb-30'],
   'KU155-02': ['atlas-copco/mb-500'],
-  'KU165-02': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
-  'KU165-06': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
-  'KU80-05': ['diger/omal-80', 'diger/star-sh-40'],
+  'KU165-02': [
+    'atlas-copco/hb-4200',
+    'krupp/hm-2200-new',
+    'krupp/hm-2500-marathon',
+    'krupp/hm-2600',
+  ],
+  'KU165-06': [
+    'atlas-copco/hb-4200',
+    'krupp/hm-2200-new',
+    'krupp/hm-2500-marathon',
+    'krupp/hm-2600',
+  ],
+  'KU175-05': ['soosan/sb-130', 'soosan/sb-140', 'stanley/mb-80-ex'],
+  'KU80-05': ['diger/omal-80', 'diger/omd-8', 'diger/star-sh-40'],
   'KU80-07': [
     'diger/idromeccanica-imi-85',
     'diger/mal-80',
     'diger/montabert-brh-40',
+    'diger/omd-8',
     'diger/promove-pmv-90-p-3sh',
   ],
   'KU85-06': [
@@ -152,6 +173,7 @@ export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
     'furukawa/hb-40g',
     'mega/450',
   ],
+  'KU95-07': ['diger/omd-100'],
 };
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
