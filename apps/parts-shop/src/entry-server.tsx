@@ -16,6 +16,8 @@ import { LANGS, localePath } from './lib/locale-path';
 import { modelIndex } from './lib/finder';
 import type { PageProps } from './lib/page-props';
 import { findRender } from './lib/part-links';
+import { merchantRow, type MerchantRow } from './lib/merchant-rows';
+import { shownTip } from './lib/tip-options';
 import { breakerPath, buildPages, groupBreakers, PARTS_PATH } from './lib/routes';
 import type { Lang } from './types';
 
@@ -78,6 +80,56 @@ export function prerender(catalog: PublicCatalog): PrerenderPage[] {
     });
   }
   return out;
+}
+
+/** dist path of the Merchant Center rows; only `functions/merchant/[[path]].ts` serves them. */
+export const MERCHANT_ROWS_PATH = '/merchant/rows.json';
+
+/**
+ * Where a page's shipping weight is looked up (merchant-rows.ts): a tip's SKU code, a part's 3D
+ * model file name (without `.glb`), else the page itself. The weights stay in D1.
+ */
+function weightKey(p: PrerenderPage): string {
+  const m = p.props.model;
+  if (m.kind === 'partItem') {
+    const file = findRender(m.part, m.anchor)?.model3d;
+    const base = file
+      ?.split('/')
+      .pop()
+      ?.replace(/\.glb$/, '');
+    if (base) return base;
+  }
+  if (m.kind === 'breaker' || m.kind === 'family') {
+    const code = shownTip(
+      m.kind === 'family' ? [m.family] : m.families,
+      m.kind === 'breaker' ? m.extra : undefined,
+    ).opt?.sku?.code;
+    if (code) return `sku:${code}`;
+  }
+  return `page:${p.props.path}`;
+}
+
+/**
+ * Merchant Center rows: every English page that carries a priced Product, including the part
+ * items held out of the web index (`enItemOpen`: a search decision, the page is still crawlable
+ * and the buyer can order from it). The cart, 404 and /urun/ pages never carry an Offer.
+ */
+export function merchantRows(pages: PrerenderPage[]): MerchantRow[] {
+  const rows: MerchantRow[] = [];
+  const ids = new Set<string>();
+  for (const p of pages) {
+    if (p.lang !== 'en') continue;
+    const ld = pageHead(p.props).jsonLd;
+    const row = merchantRow(
+      ld === undefined ? [] : Array.isArray(ld) ? ld : [ld],
+      p.props.path,
+      weightKey(p),
+    );
+    if (!row || ids.has(row.id)) continue;
+    ids.add(row.id);
+    rows.push(row);
+  }
+  return rows;
 }
 
 /** The header search's names-only model index (`MODEL_INDEX_PATH`), from the home's finder. */
