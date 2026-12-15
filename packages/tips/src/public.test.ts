@@ -4,6 +4,8 @@ import {
   publicExtras,
   publicProfile,
   toPublicCatalog,
+  WRONG_FITS,
+  WRONG_RECORDS,
   type FamilyRow,
   type FitRow,
   type SkuRow,
@@ -198,37 +200,52 @@ test('every tip type of a family takes the chisel price, else the first priced o
   ]);
 });
 
-test('WRONG_FITS is a plain map of family code to breaker slugs', async () => {
-  const { WRONG_FITS } = await import('./public.ts');
+test('WRONG_FITS is a plain map of family code to breaker slugs', () => {
   for (const [code, slugs] of Object.entries(WRONG_FITS)) {
     assert.match(code, /^KU\d+(?:\.\d+)?-\d{2}$/);
     for (const s of slugs) assert.match(s, /^[a-z0-9-]+\/[a-z0-9-]+$/);
   }
 });
 
-test('the breakers decided at Ø180 keep that tip only; a breaker outside the table is untouched', () => {
+test('second records of a tool under a wrong diameter are left out; their breakers keep the right record', () => {
   const fam: FamilyRow[] = [
     { id: 1, code: 'KU165-02', attrs: attrs(165), popular_tier: null },
     { id: 2, code: 'KU165-06', attrs: attrs(165), popular_tier: null },
     { id: 3, code: 'KU180-05', attrs: attrs(180), popular_tier: null },
+    { id: 4, code: 'KU175-05', attrs: attrs(175), popular_tier: null },
+    { id: 5, code: 'KU165-13', attrs: attrs(165), popular_tier: null },
   ];
-  const named = [
+  const big = [
     { brand: 'ATLAS COPCO', model: 'HB 4200', slug: 'atlas-copco/hb-4200' },
     { brand: 'KRUPP', model: 'HM 2500 Marathon', slug: 'krupp/hm-2500-marathon' },
     { brand: 'KRUPP', model: 'HM 2600', slug: 'krupp/hm-2600' },
     { brand: 'KRUPP', model: 'HM 2200 New', slug: 'krupp/hm-2200-new' },
     { brand: 'JCB', model: 'HM 4160 Q', slug: 'jcb/hm-4160-q' },
   ];
-  const other = { brand: 'X', model: 'Other 1', slug: 'x/other-1' };
+  const sb = [
+    { brand: 'SOOSAN', model: 'SB 130', slug: 'soosan/sb-130' },
+    { brand: 'SOOSAN', model: 'SB 140', slug: 'soosan/sb-140' },
+    { brand: 'STANLEY', model: 'MB 80 EX', slug: 'stanley/mb-80-ex' },
+  ];
   const c = toPublicCatalog(
     fam,
     fam.map((f) => sku(f.id, `${f.code}-C`)),
-    fam.flatMap((f) => [...named, other].map((b) => ({ family_id: f.id, ...b }))),
+    [
+      ...[1, 2, 3].flatMap((id) => big.map((b) => ({ family_id: id, ...b }))),
+      ...[4, 5].flatMap((id) => sb.map((b) => ({ family_id: id, ...b }))),
+    ],
   );
+  assert.deepEqual(c.families.map((f) => f.code).sort(), ['KU165-13', 'KU180-05']);
   const fitsOf = (slug: string) =>
     c.families.filter((f) => f.fits.some((b) => b.slug === slug)).map((f) => f.code);
-  for (const b of named) assert.deepEqual(fitsOf(b.slug), ['KU180-05'], b.slug);
-  assert.deepEqual(fitsOf(other.slug), ['KU165-02', 'KU165-06', 'KU180-05']);
+  for (const b of big) assert.deepEqual(fitsOf(b.slug), ['KU180-05'], b.slug);
+  for (const b of sb) assert.deepEqual(fitsOf(b.slug), ['KU165-13'], b.slug);
+  // Each wrong record points at a family that is itself offered.
+  for (const [code, right] of Object.entries(WRONG_RECORDS)) {
+    assert.match(code, /^KU\d+-\d{2}$/);
+    assert.ok(!(right in WRONG_RECORDS), right);
+    assert.ok(!(code in WRONG_FITS), code);
+  }
 });
 
 test('a decided breaker loses only the link to the tip of the other diameter', () => {
@@ -245,9 +262,6 @@ test('a decided breaker loses only the link to the tip of the other diameter', (
     ['KU145-03', 145, 'diger/kent-khb-20g-ii'],
     ['KU145-03', 145, 'komac/kb-2000'],
     ['KU145-03', 145, 'mega/220'],
-    ['KU175-05', 175, 'soosan/sb-130'],
-    ['KU175-05', 175, 'soosan/sb-140'],
-    ['KU175-05', 175, 'stanley/mb-80-ex'],
     ['KU165-01', 165, 'jcb/hm-2460-q'],
     ['KU63-04', 63, 'diger/o-k-h-45-s'],
     ['KU70-01', 70, 'diger/berco-bb-62'],

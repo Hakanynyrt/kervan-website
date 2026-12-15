@@ -258,3 +258,12 @@
 /en/yedek-parca/asinma-plakasi/soosan-sb121-ts-p-topbuffer /en/yedek-parca/asinma-plakasi/soosan-sb121-topbuffer 301
 /yedek-parca/asinma-plakasi/soosan-sb121-ts-p-typey-topbuffer /yedek-parca/asinma-plakasi/soosan-sb121-typey-topbuffer 301
 /en/yedek-parca/asinma-plakasi/soosan-sb121-ts-p-typey-topbuffer /en/yedek-parca/asinma-plakasi/soosan-sb121-typey-topbuffer 301
+
+# Tip families that were a second record of another family's tool under a wrong diameter
+# (owner, 2026-12-15: unpublished): the old pages go to the right record of that tool.
+/urun/ku165-02 /urun/ku180-05 301
+/en/urun/ku165-02 /en/urun/ku180-05 301
+/urun/ku165-06 /urun/ku180-05 301
+/en/urun/ku165-06 /en/urun/ku180-05 301
+/urun/ku175-05 /urun/ku165-13 301
+/en/urun/ku175-05 /en/urun/ku165-13 301

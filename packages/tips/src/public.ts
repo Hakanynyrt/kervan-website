@@ -128,7 +128,7 @@ export const isHiddenBreaker = (b: { brand: string; model: string; slug?: string
  * HB 4200's group three times, with the same flats and slot, as Ø165 twice and Ø180 once. The
  * maker's own spare parts list gives a 180 mm shank, and Kervan's own drawing of that tool
  * (Ø180) names the HB 4200 and the Krupp HM 2500 Marathon, so those two keep the Ø180 family
- * only.
+ * only (the two Ø165 records have since left the catalogue as a whole: `WRONG_RECORDS`).
  * 2026-12-15, second pass (owner: "kalan 23 kırıcıyı da doğrula ve düzelt"): each of the other
  * breakers with tips of two diameters was checked against Kervan's own drawings and the makers'
  * documents. Fourteen have a document that names the breaker with its tool diameter: Kervan's
@@ -164,21 +164,6 @@ export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
   'KU146-07': ['diger/komatsu-jthb-30'],
   'KU155-02': ['atlas-copco/mb-500'],
   'KU165-01': ['jcb/hm-2460-q'],
-  'KU165-02': [
-    'atlas-copco/hb-4200',
-    'jcb/hm-4160-q',
-    'krupp/hm-2200-new',
-    'krupp/hm-2500-marathon',
-    'krupp/hm-2600',
-  ],
-  'KU165-06': [
-    'atlas-copco/hb-4200',
-    'jcb/hm-4160-q',
-    'krupp/hm-2200-new',
-    'krupp/hm-2500-marathon',
-    'krupp/hm-2600',
-  ],
-  'KU175-05': ['soosan/sb-130', 'soosan/sb-140', 'stanley/mb-80-ex'],
   'KU63-04': ['diger/o-k-h-45-s'],
   'KU70-01': ['diger/berco-bb-62'],
   'KU80-05': ['diger/ocm-8', 'diger/omal-80', 'diger/omd-8', 'diger/star-sh-40'],
@@ -198,6 +183,21 @@ export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
     'mega/450',
   ],
   'KU95-07': ['diger/omd-100'],
+};
+
+/**
+ * Tip families that are a second record of another family's tool under a wrong diameter (same
+ * flats and slot, another Ø; see "Breaker–tip links" in docs/agent/parts-shop.md): family code →
+ * the family that is the right record of that tool. Owner, 2026-12-15: "KU175-05, KU165-02 ve
+ * KU165-06'yı yayından kaldır", after every breaker they were linked to turned out to take the
+ * other family. They are left out of the public catalogue here rather than unpublished in D1,
+ * so the decision is in git; their codes are never reused, and the shop's `_redirects` sends
+ * their old pages to the right record.
+ */
+export const WRONG_RECORDS: Readonly<Record<string, string>> = {
+  'KU165-02': 'KU180-05',
+  'KU165-06': 'KU180-05',
+  'KU175-05': 'KU165-13',
 };
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -361,7 +361,7 @@ export function toPublicCatalog(
   for (const f of families) {
     const attrs = publicAttrs(f.attrs);
     const list = skusBy.get(f.id);
-    if (!attrs || !list?.length) continue;
+    if (!attrs || !list?.length || f.code in WRONG_RECORDS) continue;
     list.sort((a, b) => TIP_TYPES.indexOf(a.tipType) - TIP_TYPES.indexOf(b.tipType));
     // Every tip type of a family costs the same (owner, 2026-10-21: "tüm uç tipleri aynı fiyat"):
     // the chisel's price, else the first priced type's, goes to all its SKUs.
