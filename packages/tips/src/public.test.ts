@@ -205,3 +205,25 @@ test('WRONG_FITS is a plain map of family code to breaker slugs', async () => {
     for (const s of slugs) assert.match(s, /^[a-z0-9-]+\/[a-z0-9-]+$/);
   }
 });
+
+test('the HB 4200 keeps its Ø180 tip only; the Ø165 families stay for the other breakers', () => {
+  const fam: FamilyRow[] = [
+    { id: 1, code: 'KU165-02', attrs: attrs(165), popular_tier: null },
+    { id: 2, code: 'KU165-06', attrs: attrs(165), popular_tier: null },
+    { id: 3, code: 'KU180-05', attrs: attrs(180), popular_tier: null },
+  ];
+  const hb = { brand: 'ATLAS COPCO', model: 'HB 4200', slug: 'atlas-copco/hb-4200' };
+  const other = { brand: 'KRUPP', model: 'HM 2600', slug: 'krupp/hm-2600' };
+  const c = toPublicCatalog(
+    fam,
+    fam.map((f) => sku(f.id, `${f.code}-C`)),
+    fam.flatMap((f) => [
+      { family_id: f.id, ...hb },
+      { family_id: f.id, ...other },
+    ]),
+  );
+  const fitsOf = (slug: string) =>
+    c.families.filter((f) => f.fits.some((b) => b.slug === slug)).map((f) => f.code);
+  assert.deepEqual(fitsOf(hb.slug), ['KU180-05']);
+  assert.deepEqual(fitsOf(other.slug), ['KU165-02', 'KU165-06', 'KU180-05']);
+});
