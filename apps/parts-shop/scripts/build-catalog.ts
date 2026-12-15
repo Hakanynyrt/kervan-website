@@ -14,9 +14,12 @@ import { fileURLToPath } from 'node:url';
 import {
   applyDrawings,
   demoCatalog,
+  MIXED_DIAMETER_PENDING,
+  mixedDiameterBreakers,
   publicExtras,
   publicPartPrices,
   toPublicCatalog,
+  unreviewedMixedDiameter,
   type DrawingRow,
   type ExtraRow,
   type PartPrice,
@@ -151,6 +154,22 @@ if (db && process.env.CLOUDFLARE_API_TOKEN) {
     if (required && c.partPrices.length === 0) throw new Error('no part prices');
     // An empty D1 (before the first import) must not ship an empty shop: DEMO, or fail on main.
     if (c.families.length === 0) throw new Error('empty catalog');
+    // One breaker takes one tool diameter. A breaker newly linked to tips of two diameters is a
+    // wrong catalogue link or record (2026-12-15: the HB 4200 was offered Ø165 tips): on main the
+    // build fails and production keeps the last deploy until it is decided (`WRONG_FITS`);
+    // a preview only warns. Counts only, like every line here.
+    const mixed = mixedDiameterBreakers(c);
+    const fresh = unreviewedMixedDiameter(mixed).length;
+    const settled = MIXED_DIAMETER_PENDING.length - (mixed.length - fresh);
+    log(
+      `${mixed.length} breakers with tips of more than one diameter (${fresh} new, ${settled} of the review list settled)`,
+    );
+    if (fresh > 0) {
+      const msg = `${fresh} breakers newly linked to tips of more than one diameter; see "Breaker–tip links" in docs/agent/parts-shop.md`;
+      if (required) throw new Error(msg);
+      // A workflow command must start its line to become an annotation on the run.
+      process.stdout.write(`::warning::build-catalog: ${msg}\n`);
+    }
     write(c, 'D1');
   } catch (e) {
     if (required) {

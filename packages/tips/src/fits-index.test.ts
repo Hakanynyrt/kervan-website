@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFitsIndex, groupByMake } from './fits-index.ts';
+import {
+  buildFitsIndex,
+  groupByMake,
+  MIXED_DIAMETER_PENDING,
+  mixedDiameterBreakers,
+  unreviewedMixedDiameter,
+} from './fits-index.ts';
 import { toPublicCatalog, type FamilyRow, type FitRow, type SkuRow } from './public.ts';
 
 // Invented rows (codes, sizes and links are not catalogue data).
@@ -96,4 +102,52 @@ test('groupByMake groups with counts, makes A–Z', () => {
     ],
   );
   assert.deepEqual(groupByMake(index, [99]), []);
+});
+
+test('a breaker linked to tips of two diameters is reported; one diameter, or a rounding gap, is not', () => {
+  const fam: FamilyRow[] = [
+    { id: 1, code: 'KU100-01', attrs: attrs(100), popular_tier: null },
+    { id: 2, code: 'KU99-01', attrs: attrs(99), popular_tier: null },
+    { id: 3, code: 'KU120-01', attrs: attrs(120), popular_tier: null },
+    // WRONG_FITS drops this family's link to diger/omal-80: a dropped link is not counted.
+    { id: 4, code: 'KU80-05', attrs: attrs(80), popular_tier: null },
+  ];
+  const link = (family_id: number, model: string): FitRow => ({
+    family_id,
+    brand: 'Rammer',
+    model,
+    slug: `rammer/${model.toLowerCase().replace(' ', '-')}`,
+  });
+  const c = toPublicCatalog(
+    fam,
+    fam.map((f) => sku(f.id, `${f.code}-C`)),
+    [
+      link(1, 'S 1'),
+      link(3, 'S 1'),
+      // Spellings of one model are one breaker page: its tips are counted together.
+      link(1, 'S 2'),
+      link(3, 'S2'),
+      link(1, 'S 3'),
+      link(2, 'S 3'),
+      link(1, 'S 4'),
+      { family_id: 1, brand: 'diger', model: 'OMAL 80', slug: 'diger/omal-80' },
+      { family_id: 4, brand: 'diger', model: 'OMAL 80', slug: 'diger/omal-80' },
+    ],
+  );
+  assert.deepEqual(mixedDiameterBreakers(c), [
+    { slug: 'rammer/s-1', diametersMm: [100, 120] },
+    { slug: 'rammer/s-2', diametersMm: [100, 120] },
+  ]);
+});
+
+test('only breakers outside the review list count as new, and the list is tidy', () => {
+  const mixed = [
+    { slug: MIXED_DIAMETER_PENDING[0], diametersMm: [1, 9] },
+    { slug: 'rammer/s-1', diametersMm: [100, 120] },
+  ];
+  assert.deepEqual(unreviewedMixedDiameter(mixed), ['rammer/s-1']);
+  assert.deepEqual([...MIXED_DIAMETER_PENDING], [...new Set(MIXED_DIAMETER_PENDING)].sort());
+  // Breakers with a decided fix are off the list (their wrong links are in WRONG_FITS).
+  assert.ok(!MIXED_DIAMETER_PENDING.includes('atlas-copco/hb-4200'));
+  assert.ok(!MIXED_DIAMETER_PENDING.includes('krupp/hm-2500-marathon'));
 });

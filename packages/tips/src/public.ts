@@ -124,12 +124,20 @@ export const isHiddenBreaker = (b: { brand: string; model: string; slug?: string
  * "Gerekenleri uygula"): tip family code → catalogue breaker slugs (as stored, e.g. `diger/…`)
  * it does not fit. They are left out of
  * the public catalogue, so the breaker page and its card show only the tips that fit.
+ * 2026-12-15 (owner: "HB 4200 kırıcı uç 180 mm çapında"): the catalogue records one tool of the
+ * HB 4200's group three times, with the same flats and slot, as Ø165 twice and Ø180 once. The
+ * maker's own spare parts list gives a 180 mm shank, and Kervan's own drawing of that tool
+ * (Ø180) names the HB 4200 and the Krupp HM 2500 Marathon, so those two keep the Ø180 family
+ * only. A link is dropped only for a breaker a document names: the group's other breakers stay
+ * on the review list (`MIXED_DIAMETER_PENDING` in fits-index.ts) until one does.
  */
 export const WRONG_FITS: Readonly<Record<string, readonly string[]>> = {
   'KU135-21': ['diger/komatsu-jthb-20'],
   'KU145-03': ['furukawa/hb-20g'],
   'KU146-07': ['diger/komatsu-jthb-30'],
   'KU155-02': ['atlas-copco/mb-500'],
+  'KU165-02': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
+  'KU165-06': ['atlas-copco/hb-4200', 'krupp/hm-2500-marathon'],
   'KU80-05': ['diger/omal-80', 'diger/star-sh-40'],
   'KU80-07': [
     'diger/idromeccanica-imi-85',
