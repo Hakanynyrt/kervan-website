@@ -1,8 +1,10 @@
 /**
- * Google Merchant Center product feed (`/merchant/feed.tsv`), pure parts so they can be tested
+ * Google Merchant Center product feeds (`/merchant/feed.tsv` English, `/merchant/feed-tr.tsv`
+ * Turkish), pure parts so they can be tested
  * (merchant.test.ts). The route is functions/merchant/[[path]].ts.
  *
- * The rows are the build's public page data (dist/merchant/rows.json, src/lib/merchant-rows.ts);
+ * The rows are the build's public page data (dist/merchant/rows.json and rows-tr.json,
+ * src/lib/merchant-rows.ts);
  * the shipping weights come from D1 at request time and appear only in this password-protected
  * answer, never in git, dist or logs.
  */
@@ -14,6 +16,8 @@ export interface FeedRow {
   link: string;
   image: string;
   price: string;
+  /** USD or TRY; a row without one (a build before the Turkish feed) is USD. */
+  currency?: string;
   brand: string;
   weightKey: string | null;
 }
@@ -59,7 +63,7 @@ export function feedTsv(rows: readonly FeedRow[], weights: ReadonlyMap<string, n
         cell(r.image, 2000),
         'in_stock',
         'new',
-        `${cell(r.price, 20)} USD`,
+        `${cell(r.price, 20)} ${r.currency === 'TRY' ? 'TRY' : 'USD'}`,
         cell(r.brand, 70),
         'no',
         weightCell(r.weightKey === null ? undefined : weights.get(r.weightKey)),

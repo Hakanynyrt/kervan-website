@@ -31,6 +31,17 @@ test('feedTsv writes the header and one clean line per row', () => {
   assert.equal(lines[2].split('\t')[10], '');
 });
 
+test('feedTsv writes a TL row in TRY and anything else in USD', () => {
+  const cur = (currency?: string) =>
+    feedTsv([row({ currency })], new Map())
+      .split('\n')[1]
+      .split('\t')[7];
+  assert.equal(cur('TRY'), '12.00 TRY');
+  assert.equal(cur('USD'), '12.00 USD');
+  assert.equal(cur(undefined), '12.00 USD');
+  assert.equal(cur('EUR\tX'), '12.00 USD');
+});
+
 test('weightCell rejects missing, zero and non-finite weights', () => {
   assert.equal(weightCell(undefined), '');
   assert.equal(weightCell(0), '');
