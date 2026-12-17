@@ -1,9 +1,12 @@
 /**
- * `/merchant/feed.tsv`: the Google Merchant Center product feed (owner, 2026-12-15: "(a)"), read
- * by Merchant Center's scheduled fetch with HTTP Basic credentials. Every other `/merchant/` path
- * is a 404, so the build's rows file (dist/merchant/rows.json) is reachable only through here.
+ * `/merchant/feed.tsv` (English, net USD; owner, 2026-12-15: "(a)") and `/merchant/feed-tr.tsv`
+ * (Turkish, the tax-inclusive TL price; owner, 2026-12-17: "Türkçe feed'i ekle"): the Google
+ * Merchant Center product feeds, read by Merchant Center's scheduled fetch with HTTP Basic
+ * credentials. Every other `/merchant/` path is a 404, so the build's rows files
+ * (dist/merchant/rows.json, rows-tr.json) are reachable only through here.
  *
- * Rows: the English pages with a priced Product, written by the build (src/lib/merchant-rows.ts).
+ * Rows: the pages of that language with a priced Product, written by the build
+ * (src/lib/merchant-rows.ts).
  * Shipping weights: D1 `kervan-shop` through the Pages binding SHOP_DB (Production only, read-only
  * use): a tip's `weight_max_kg` with Kervan's drawings applied, a part's `part_weights.kg`
  * (migration 0005). The weights appear only in this answer; nothing is logged.
@@ -34,8 +37,11 @@ interface Ctx {
   };
 }
 
-const ROWS_PATH = '/merchant/rows.json';
-const FEED_PATH = '/merchant/feed.tsv';
+/** Feed path → the build's rows file (entry-server.tsx MERCHANT_ROWS_PATHS). */
+const FEEDS: ReadonlyMap<string, string> = new Map([
+  ['/merchant/feed.tsv', '/merchant/rows.json'],
+  ['/merchant/feed-tr.tsv', '/merchant/rows-tr.json'],
+]);
 /** D1 allows 100 bound parameters per statement. */
 const CHUNK = 90;
 
@@ -96,7 +102,8 @@ async function weights(
 
 export const onRequest = async ({ request, env }: Ctx): Promise<Response> => {
   const url = new URL(request.url);
-  if (url.pathname !== FEED_PATH) return text('Not found\n', 404);
+  const rowsPath = FEEDS.get(url.pathname);
+  if (!rowsPath) return text('Not found\n', 404);
   if (request.method !== 'GET' && request.method !== 'HEAD')
     return text('Method not allowed\n', 405, { Allow: 'GET, HEAD' });
   if (
@@ -109,7 +116,7 @@ export const onRequest = async ({ request, env }: Ctx): Promise<Response> => {
     return text('Unauthorized\n', 401, {
       'WWW-Authenticate': 'Basic realm="merchant", charset="UTF-8"',
     });
-  const res = await env.ASSETS.fetch(new URL(ROWS_PATH, url.origin).toString());
+  const res = await env.ASSETS.fetch(new URL(rowsPath, url.origin).toString());
   if (!res.ok) return text('Feed not built\n', 503);
   const rows = (await res.json()) as FeedRow[];
   const body = feedTsv(rows, await weights(env.SHOP_DB, rows));

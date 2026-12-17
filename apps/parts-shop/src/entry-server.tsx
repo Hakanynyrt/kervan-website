@@ -82,8 +82,12 @@ export function prerender(catalog: PublicCatalog): PrerenderPage[] {
   return out;
 }
 
-/** dist path of the Merchant Center rows; only `functions/merchant/[[path]].ts` serves them. */
-export const MERCHANT_ROWS_PATH = '/merchant/rows.json';
+/** dist paths of the Merchant Center rows per language; only `functions/merchant/[[path]].ts`
+ *  serves them (as /merchant/feed.tsv and /merchant/feed-tr.tsv). */
+export const MERCHANT_ROWS_PATHS: Record<Lang, string> = {
+  en: '/merchant/rows.json',
+  tr: '/merchant/rows-tr.json',
+};
 
 /**
  * Where a page's shipping weight is looked up (merchant-rows.ts): a tip's SKU code, a part's 3D
@@ -110,15 +114,17 @@ function weightKey(p: PrerenderPage): string {
 }
 
 /**
- * Merchant Center rows: every English page that carries a priced Product, including the part
+ * Merchant Center rows: every page of `lang` that carries a priced Product, including the part
  * items held out of the web index (`enItemOpen`: a search decision, the page is still crawlable
  * and the buyer can order from it). The cart, 404 and /urun/ pages never carry an Offer.
+ * Both languages give the same ids (the Kervan code, or the hash of the language-neutral path):
+ * Merchant Center keeps them apart by source (language and feed label).
  */
-export function merchantRows(pages: PrerenderPage[]): MerchantRow[] {
+export function merchantRows(pages: PrerenderPage[], lang: Lang): MerchantRow[] {
   const rows: MerchantRow[] = [];
   const ids = new Set<string>();
   for (const p of pages) {
-    if (p.lang !== 'en') continue;
+    if (p.lang !== lang) continue;
     const ld = pageHead(p.props).jsonLd;
     const row = merchantRow(
       ld === undefined ? [] : Array.isArray(ld) ? ld : [ld],

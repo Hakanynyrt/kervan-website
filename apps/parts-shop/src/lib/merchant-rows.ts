@@ -1,6 +1,8 @@
 /**
- * Google Merchant Center rows, built at prerender time from the same Product JSON-LD the English
- * pages carry (so the feed can never disagree with the page: one price, one picture, one name).
+ * Google Merchant Center rows, built at prerender time from the same Product JSON-LD the pages
+ * carry (so the feed can never disagree with the page: one price, one picture, one name): the
+ * English pages for `/merchant/feed.tsv` (net USD), the Turkish ones for `/merchant/feed-tr.tsv`
+ * (the tax-inclusive TL price they lead with, or net USD in a build without a CBRT rate).
  * Only pages with a real Offer (a shown price and a picture) become rows.
  *
  * A row holds public page data only. The shipping weight is not in it: weights are drawing data
@@ -17,14 +19,20 @@ export interface MerchantRow {
   description: string;
   link: string;
   image: string;
-  /** Net USD, two decimals ("1850.00"). */
+  /** The offer's price, two decimals ("1850.00"), in `currency`. */
   price: string;
+  /** The offer's currency: USD (net) or TRY (Turkish pages, tax included). */
+  currency: MerchantCurrency;
   brand: string;
   /** Where the shipping weight is looked up (see above); null when nothing can carry one. */
   weightKey: string | null;
 }
 
+export type MerchantCurrency = 'USD' | 'TRY';
+
 type Json = Record<string, unknown>;
+
+const CURRENCIES: readonly unknown[] = ['USD', 'TRY'] satisfies MerchantCurrency[];
 
 const isObj = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -58,7 +66,7 @@ export function merchantRow(
   const image = Array.isArray(product.image) ? product.image[0] : product.image;
   const brand = isObj(product.brand) ? product.brand.name : undefined;
   if (
-    offer.priceCurrency !== 'USD' ||
+    !CURRENCIES.includes(offer.priceCurrency) ||
     typeof product.name !== 'string' ||
     typeof product.url !== 'string' ||
     typeof image !== 'string' ||
@@ -75,6 +83,7 @@ export function merchantRow(
     link: product.url,
     image,
     price: price.toFixed(2),
+    currency: offer.priceCurrency as MerchantCurrency,
     brand,
     weightKey,
   };
