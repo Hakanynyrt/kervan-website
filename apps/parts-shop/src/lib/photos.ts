@@ -1440,7 +1440,7 @@ const kitRender =
  * `/photos/parca/saplama-<file>-{vitrin,yan,on}-01`. Coated rods carry their coating as a variant: PU on the
  * grooved bands (yellow), rubber (lastik) on the MTB 36 band; the MTB 275 II has an O-ring type and a
  * urethane-coated ("lastikli") type. The MTB 36's parts are also the new-model MSB 250's. The Hanwoo RHB 325 rod
- * (plain steel, outside the kit too) is listed here as well.
+ * (plain steel, outside the kit too) is listed here as well, and so is the Furukawa HB 15G rod (shown as "HB 15G / F20").
  */
 const MTB_TIE_RODS: {
   make: string;
@@ -1460,6 +1460,9 @@ const MTB_TIE_RODS: {
   { make: 'MTB', model: '365', file: 'mtb-365', variant: 'puCoated' },
   // Hanwoo RHB 325 (2026-10-23): plain steel rod, Rd 42 threads, square drive on the wrench end.
   { make: 'Hanwoo', model: 'RHB 325', file: 'hanwoo-rhb-325' },
+  // Furukawa HB 15G (2026-12-18): the new-type rod, threaded both ends, wrench hex on the upper end; it fits the
+  // F20 too (owner), so the card names both. The old-type rod is not listed.
+  { make: 'Furukawa', model: 'HB 15G / F20', file: 'furukawa-hb15g' },
 ];
 const tieRodRender = ({
   make,

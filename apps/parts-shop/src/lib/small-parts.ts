@@ -209,6 +209,27 @@ export const SMALL_PARTS: Record<
       views: ['front'],
       kind: 'tieRodUpperNut',
     },
+    // Furukawa HB 15G (2026-12-18, from the sheets): the same nuts and washer fit the F20 (owner), one card for both.
+    {
+      make: 'Furukawa',
+      model: 'HB 15G / F20',
+      file: 'somun-furukawa-hb15g-tie-rod-lower-nut',
+      views: ['rear'],
+      kind: 'tieRodLowerNut',
+    },
+    {
+      make: 'Furukawa',
+      model: 'HB 15G / F20',
+      file: 'somun-furukawa-hb15g-tie-rod-upper-nut',
+      views: ['front'],
+      kind: 'tieRodUpperNut',
+    },
+    {
+      make: 'Furukawa',
+      model: 'HB 15G / F20',
+      file: 'pul-furukawa-hb15g-tie-rod-washer',
+      kind: 'tieRodWasher',
+    },
     {
       make: 'Furukawa',
       model: 'HB20G',
@@ -698,6 +719,12 @@ export const SMALL_PARTS: Record<
  *  drawings: MTB sets are the rod (with its coating) and one barrel nut, MTB 10 / 15 a washer and a hex nut; no lock washers. */
 export const ROD_SETS: readonly SmallPart[] = [
   { make: 'Furukawa', model: 'F22', file: 'saplama-takim-furukawa-f22', kind: 'tieRodSet' },
+  {
+    make: 'Furukawa',
+    model: 'HB 15G / F20',
+    file: 'saplama-takim-furukawa-hb15g',
+    kind: 'tieRodSet',
+  },
   { make: 'Furukawa', model: 'HB20G', file: 'saplama-takim-furukawa-hb20g', kind: 'tieRodSet' },
   { make: 'Furukawa', model: 'HB30G', file: 'saplama-takim-furukawa-hb30g', kind: 'tieRodSet' },
   { make: 'Hanwoo', model: 'RHB 325', file: 'saplama-takim-hanwoo-rhb-325', kind: 'tieRodSet' },
