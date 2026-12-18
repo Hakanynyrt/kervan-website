@@ -1087,7 +1087,7 @@ export const MODELS_3D: Record<string, string> = {
   'piston-rammer-s84': '/models/piston-rammer-s84-tasli-04.glb',
   'piston-soosan-sb121-ts-p': '/models/piston-soosan-sb121-ts-p-tasli-06.glb',
   'piston-soosan-sb81-ts-p': '/models/piston-soosan-sb81-ts-p-tasli-06.glb',
-  'pul-furukawa-hb15g-tie-rod-washer': '/models/pul-furukawa-hb15g-tie-rod-washer-01.glb',
+  'pul-furukawa-hb15g-tie-rod-washer': '/models/pul-furukawa-hb15g-tie-rod-washer-02.glb',
   'pul-furukawa-hb20g-side-bolt-washer': '/models/pul-furukawa-hb20g-side-bolt-washer-03.glb',
   'pul-furukawa-hb20g-side-bolt-washer-new-type':
     '/models/pul-furukawa-hb20g-side-bolt-washer-new-type-03.glb',
@@ -1107,7 +1107,7 @@ export const MODELS_3D: Record<string, string> = {
   'pul-rammer-s25-tie-rod-washer': '/models/pul-rammer-s25-tie-rod-washer-03.glb',
   'pul-soosan-sb121-ts-p-tie-rod-washer': '/models/pul-soosan-sb121-ts-p-tie-rod-washer-03.glb',
   'saplama-furukawa-f22': '/models/saplama-furukawa-f22-04.glb',
-  'saplama-furukawa-hb15g': '/models/saplama-furukawa-hb15g-01.glb',
+  'saplama-furukawa-hb15g': '/models/saplama-furukawa-hb15g-02.glb',
   'saplama-furukawa-hb20g': '/models/saplama-furukawa-hb20g-04.glb',
   'saplama-furukawa-hb30g': '/models/saplama-furukawa-hb30g-04.glb',
   'saplama-hanwoo-rhb-325': '/models/saplama-hanwoo-rhb-325-02.glb',
@@ -1150,8 +1150,8 @@ export const MODELS_3D: Record<string, string> = {
   'saplama-soosan-sb81-ts-p': '/models/saplama-soosan-sb81-ts-p-03.glb',
   'somun-furukawa-f22-tie-rod-lower-nut': '/models/somun-furukawa-f22-tie-rod-lower-nut-04.glb',
   'somun-furukawa-f22-tie-rod-upper-nut': '/models/somun-furukawa-f22-tie-rod-upper-nut-04.glb',
-  'somun-furukawa-hb15g-tie-rod-lower-nut': '/models/somun-furukawa-hb15g-tie-rod-lower-nut-01.glb',
-  'somun-furukawa-hb15g-tie-rod-upper-nut': '/models/somun-furukawa-hb15g-tie-rod-upper-nut-01.glb',
+  'somun-furukawa-hb15g-tie-rod-lower-nut': '/models/somun-furukawa-hb15g-tie-rod-lower-nut-02.glb',
+  'somun-furukawa-hb15g-tie-rod-upper-nut': '/models/somun-furukawa-hb15g-tie-rod-upper-nut-02.glb',
   'somun-furukawa-hb20g-tie-rod-lower-nut': '/models/somun-furukawa-hb20g-tie-rod-lower-nut-04.glb',
   'somun-furukawa-hb20g-tie-rod-lower-nut-old-type':
     '/models/somun-furukawa-hb20g-tie-rod-lower-nut-old-type-04.glb',

@@ -1646,4 +1646,11 @@ export const REDRAWN: Record<string, string> = {
   'piston-furukawa-fx-225': '02',
   'piston-furukawa-fx-275': '02',
   'piston-furukawa-fx-375': '02',
+  // 2026-12-18: Furukawa HB 15G (and F20) tie-rod set re-rendered: light streaks on the nut chamfers
+  // (smoothing across faceted edges) removed, owner
+  'saplama-furukawa-hb15g': '02',
+  'saplama-takim-furukawa-hb15g': '02',
+  'somun-furukawa-hb15g-tie-rod-upper-nut': '02',
+  'somun-furukawa-hb15g-tie-rod-lower-nut': '02',
+  'pul-furukawa-hb15g-tie-rod-washer': '02',
 };
