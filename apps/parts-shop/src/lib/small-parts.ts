@@ -209,24 +209,45 @@ export const SMALL_PARTS: Record<
       views: ['front'],
       kind: 'tieRodUpperNut',
     },
-    // Furukawa HB 15G (2026-12-18, from the sheets): the same nuts and washer fit the F20 (owner), one card for both.
+    // Furukawa HB 15G (2026-12-18, from the sheets): the same nuts and washer fit the F20 (owner);
+    // each model has its own card on the same pictures (owner: "ayrı yazsın", not "HB 15G / F20" in one title).
     {
       make: 'Furukawa',
-      model: 'HB 15G / F20',
+      model: 'HB15G',
       file: 'somun-furukawa-hb15g-tie-rod-lower-nut',
       views: ['rear'],
       kind: 'tieRodLowerNut',
     },
     {
       make: 'Furukawa',
-      model: 'HB 15G / F20',
+      model: 'F20',
+      file: 'somun-furukawa-hb15g-tie-rod-lower-nut',
+      views: ['rear'],
+      kind: 'tieRodLowerNut',
+    },
+    {
+      make: 'Furukawa',
+      model: 'HB15G',
       file: 'somun-furukawa-hb15g-tie-rod-upper-nut',
       views: ['front'],
       kind: 'tieRodUpperNut',
     },
     {
       make: 'Furukawa',
-      model: 'HB 15G / F20',
+      model: 'F20',
+      file: 'somun-furukawa-hb15g-tie-rod-upper-nut',
+      views: ['front'],
+      kind: 'tieRodUpperNut',
+    },
+    {
+      make: 'Furukawa',
+      model: 'HB15G',
+      file: 'pul-furukawa-hb15g-tie-rod-washer',
+      kind: 'tieRodWasher',
+    },
+    {
+      make: 'Furukawa',
+      model: 'F20',
       file: 'pul-furukawa-hb15g-tie-rod-washer',
       kind: 'tieRodWasher',
     },
@@ -721,7 +742,13 @@ export const ROD_SETS: readonly SmallPart[] = [
   { make: 'Furukawa', model: 'F22', file: 'saplama-takim-furukawa-f22', kind: 'tieRodSet' },
   {
     make: 'Furukawa',
-    model: 'HB 15G / F20',
+    model: 'HB15G',
+    file: 'saplama-takim-furukawa-hb15g',
+    kind: 'tieRodSet',
+  },
+  {
+    make: 'Furukawa',
+    model: 'F20',
     file: 'saplama-takim-furukawa-hb15g',
     kind: 'tieRodSet',
   },
