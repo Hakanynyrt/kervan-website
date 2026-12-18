@@ -60,6 +60,7 @@ import {
 import type { Lang } from '../types';
 import { ORDER_EMAIL, SITE } from '../lib/site';
 import { cardSet, photoImg } from '../lib/photo-url';
+import { galleryVideo } from '../lib/render-videos';
 
 type Model = Extract<PageModel, { kind: 'part' }>;
 
@@ -821,6 +822,7 @@ export function RenderFigure({
             )
           }
           below={choice}
+          video={item ? galleryVideo(r.hero) : undefined}
         />
       )}
       {r.representative && (
