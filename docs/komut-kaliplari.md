@@ -69,6 +69,12 @@ Küçük bir araştırma için "low workflow kullan" yazın: az ajan, düşük e
 workflow kullan: <klasör veya marka/model listesi> çizimlerinden <parça türü> modelle ve renderla. Başka model adı taşıyan, mükerrer, KABA, HATALI, ÖZEL çizimleri ayırıp göster. Her render'ı ikinci bir ajan çizimle karşılaştırsın. Commit'ten önce örnekleri ve toplam dosya sayısını göster.
 ```
 
+**B1a. Tek parça, yeni sayfa** (orta): `yeni-parca` becerisi her adımı sırayla uygular; görselleri işi yapan oturum değil, ayrı bir ajan kontrol eder
+
+```
+yeni-parca becerisini kullan: <Drive klasörü veya çizim adları> çizimlerinden <marka model> <parça> sayfasını hazırla. Görselleri ayrı bir ajan kontrol etsin, taslak PR'da ekran görüntülerini göster. Ağırlıkları veritabanına yazmadan önce bana sor.
+```
+
 **B2. Render kalite denetimi**
 
 ```
