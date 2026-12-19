@@ -474,6 +474,9 @@ export interface Dict {
       count: (i: number, n: number) => string;
       hero: string;
       heroShort: string;
+      /** The assembly video at the end of a gallery (render-videos.ts): its name and short tab name. */
+      video: string;
+      videoShort: string;
       short: Record<RenderView, string>;
       /** Alt text of a part picture: "Rammer E68 alt gövde, ön görünüş" (cards use `hero`). */
       alt: (caption: string, view: string) => string;
@@ -1580,6 +1583,8 @@ export const DICT: Record<Lang, Dict> = {
         count: (i, n) => `${i} / ${n}`,
         hero: 'genel görünüş',
         heroShort: 'Genel',
+        video: 'montaj videosu',
+        videoShort: 'Video',
         alt: (caption, view) => `${caption}, ${view}`,
         short: {
           front: 'Ön',
@@ -2760,6 +2765,8 @@ export const DICT: Record<Lang, Dict> = {
         count: (i, n) => `${i} / ${n}`,
         hero: 'general view',
         heroShort: 'General',
+        video: 'assembly video',
+        videoShort: 'Video',
         alt: (caption, view) => `${caption}, ${view}`,
         short: {
           front: 'Front',

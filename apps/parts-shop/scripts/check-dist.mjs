@@ -361,6 +361,11 @@ if (process.env.VITE_TIP_IMG_BASE) {
     if (f.endsWith('.mp4') && fs.statSync(path.join(vdir, f)).size > 20 * 1024 * 1024)
       problems.push(`${site}: larger than 20 MiB`);
   }
+  // Part pages' assembly videos (render-videos.ts): a pilot kept small, never over 2 MiB.
+  const pdir = path.join(DIST, 'videos', 'parca');
+  for (const f of fs.existsSync(pdir) ? fs.readdirSync(pdir) : [])
+    if (f.endsWith('.mp4') && fs.statSync(path.join(pdir, f)).size > 2 * 1024 * 1024)
+      problems.push(`/videos/parca/${f}: larger than 2 MiB`);
   const routes = fs.existsSync(path.join(DIST, '_routes.json'))
     ? JSON.parse(fs.readFileSync(path.join(DIST, '_routes.json'), 'utf8'))
     : null;
